@@ -8,6 +8,7 @@ on:
     - cron: "40 13 * * *" # second chance for late reports
   workflow_dispatch:
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -60,5 +61,8 @@ jobs:
           path: web/dist
       - id: deploy
         uses: actions/deploy-pages@v4
+      # GitHub pauses schedules in repositories with no activity for 60 days; enabling resets that.
+      - name: Keep the schedule on
+        run: gh workflow enable daily.yml
       - name: Fail if the newest report is more than four days old
         run: python collector/sweep.py --check-fresh 4

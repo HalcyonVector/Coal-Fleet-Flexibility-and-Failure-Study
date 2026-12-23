@@ -8,7 +8,7 @@ Built with pandas, SciPy, XGBoost and React on public data: CEA daily generation
 
 **Live demo:** [halcyonvector.github.io/Coal-Fleet-Flexibility-and-Failure-Study](https://halcyonvector.github.io/Coal-Fleet-Flexibility-and-Failure-Study/)
 
-![The first screen: every coal unit drawn as a vertical boiler tube, coloured by weekly load since April 2019, with tube leaks marked in white](docs/screenshots/wall.png)
+![The first screen: India's coal units as a wall of glowing boiler tubes, each a small group of units coloured by output since April 2019, with steam where a tube leak was recorded](docs/screenshots/wall.png)
 
 ![The fleet on 21 December 2026 as a coal fire: each lump is one unit, glowing if it is running and cold if it is stopped](docs/screenshots/fleet.png)
 
@@ -39,8 +39,8 @@ All rates compare a unit with itself at other times. Brackets are 95% intervals.
 
 ### The Boiler Wall
 
-- **Every unit as one tube**, coloured by weekly load, with outages by cause and each tube leak marked.
-- **Three orders** (hardest run, oldest, most leaks), with the tubes sliding to their new places.
+- **The whole fleet as boiler tubes.** Each tube is a small group of units, coloured by the share of capacity it generated. Puffs of steam replay recorded tube leaks, and picking a tube marks all of its leaks and lists its units.
+- **Three orders** (hardest run, oldest, most leaks), redrawn by a sweep of heat across the wall.
 - **Week by week playback** of the whole record.
 
 ### The Findings

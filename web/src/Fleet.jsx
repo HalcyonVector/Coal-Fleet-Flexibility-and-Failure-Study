@@ -2,6 +2,7 @@ import { startTransition, useDeferredValue, useMemo, useRef, useState, ViewTrans
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Typeahead } from '@astryxdesign/core/Typeahead';
 import { FirePile } from './Coal.jsx';
+import { Legend } from './Wall.jsx';
 import { CLASS_KEYS, CLS, getPalette, longDate, num, parseDay, sentence, shortDate, unitName, useSize } from './util.js';
 
 /** The last 52 weeks of one unit, drawn as a bar of tube. It travels to the unit page when opened. */
@@ -95,7 +96,8 @@ export default function Fleet({ site, cells, open }) {
         })}
       </ul>
       {list.length > rows.length && <button type="button" className="textlink more" onClick={() => startTransition(() => setAll(true))}>Show all {list.length}</button>}
-      <p className="note">Bars show each unit’s last 52 weeks in the colours of the wall above.</p>
+      <p className="note">Each bar is the unit’s last 52 weeks, coloured by load or by why it stopped.</p>
+      <Legend marks={false} />
     </section>
   );
 }

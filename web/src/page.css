@@ -107,7 +107,6 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .pile-read { min-height: 3.2em; padding-top: var(--s3); }
 .trend-head { margin: var(--s7) 0 var(--s2); }
 .wall-year { position: absolute; left: var(--s2); padding: 0 var(--s2); font-size: 0.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; background: var(--soot); color: var(--pale); transform: translateY(50%); pointer-events: none; }
-.wall-cursor { position: absolute; inset-block: 0; left: -1px; width: 2px; background: var(--steam); pointer-events: none; }
 .wall-clock { position: absolute; left: var(--edge); top: var(--s4); right: var(--edge); pointer-events: none; }
 .wall-clock b { display: block; font-family: var(--font-display); font-weight: 600; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1; }
 .wall-clock span { font-variant-numeric: tabular-nums; }
@@ -272,3 +271,4 @@ svg text { font-family: var(--font-body); font-size: 15px; fill: var(--ink-2); f
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+.wall-units { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); padding-top: var(--s1); }
