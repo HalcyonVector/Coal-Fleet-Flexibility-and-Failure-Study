@@ -140,13 +140,14 @@ def main():
     trend = [{"d": str(d.date()), "gw": out_at(d)} for d in pd.date_range(last - pd.Timedelta(days=89), last)]
     r = p[p.at_risk].copy()
     r["yr"] = r.date.dt.year
+    study = r[r.date <= res["through"]]  # the yearly comparison stays with the study period
     psp = pd.read_csv(ROOT / "data/external/psp_daily.csv", parse_dates=["date"])
     solar = psp.groupby(psp.date.dt.year).solar_gen_total_mu.mean()
     yearly = [{"y": int(y), "on": round(float(g.online.sum())),
                **{c: round(1000 * float(g[f"n_{c}"].sum() / g.online.sum()), 2) for c in CLASSES[:5]},
                "low": round(100 * float(g.low.sum() / (g.online == 1).sum()), 1),
                "starts": int((g.since_rsd == 0).sum()), "solar": round(float(solar.get(y, np.nan)), 0)}
-              for y, g in r.groupby("yr")]
+              for y, g in study.groupby("yr")]
     tube = spells[(spells.cls == "tube") & spells.start.between(first, end_of_day)]
     kinds = {"Water wall": "WATER", "Economiser": "ECONOM", "Reheater": "REHEAT", "Superheater": "SUPER"}
     part = {k: int(tube.reason.str.contains(v).sum()) for k, v in kinds.items()}
@@ -170,7 +171,7 @@ def main():
                      "by_year": {y: [int((g.status.astype(str) == "200").sum()), len(g)] for y, g in cov.groupby("yr")},
                      "parsed": int((parse.status != "failed").sum()), "failed": int((parse.status == "failed").sum()),
                      "checks": int((parse.status == "check").sum())},
-        "results": res, "risk": {k: v for k, v in ev.items()}, "typical_risk": risk["typical"]})
+        "results": res, "explore": json.loads((ROOT / "data/explore.json").read_text()), "risk": {k: v for k, v in ev.items()}, "typical_risk": risk["typical"]})
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
     print(f"{len(ids)} units, {nw} weeks, {len(lk)} leaks, {size / 1e6:.1f} MB")
 

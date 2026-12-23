@@ -213,7 +213,7 @@ svg text { font-family: var(--font-body); font-size: 15px; fill: var(--ink-2); f
 
 /* one unit */
 .unit > header { background: var(--oxide); color: var(--pale); padding-block: var(--s4) var(--s6); }
-.unit nav { display: flex; justify-content: space-between; align-items: end; gap: var(--s5); flex-wrap: wrap; } .unit-find { width: min(22rem, calc(100vw - 2 * var(--edge))); }
+.unit nav { display: flex; justify-content: space-between; align-items: end; gap: var(--s5); flex-wrap: wrap; } .unit-find { width: min(22rem, 100%); }
 .back { padding-block: var(--s2); }
 .unit h1 { font-size: clamp(3rem, 8vw, 7.5rem); line-height: 0.9; margin-top: var(--s6); }
 .unit > header > p { font-size: var(--text-lead); max-width: 62ch; margin-block: var(--s4) var(--s5); }

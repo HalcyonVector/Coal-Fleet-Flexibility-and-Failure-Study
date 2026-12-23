@@ -1,0 +1,124 @@
+{
+ "auc": 0.7424,
+ "auc_baseline": 0.7373,
+ "brier": 0.12332,
+ "brier_baseline": 0.12383,
+ "base_rate_train": 0.1626,
+ "base_rate_test": 0.1657,
+ "n_train": 105424,
+ "n_test": 42827,
+ "calibration": [
+  {
+   "predicted": 0.03,
+   "observed": 0.0084,
+   "n": 4283
+  },
+  {
+   "predicted": 0.0512,
+   "observed": 0.0395,
+   "n": 4283
+  },
+  {
+   "predicted": 0.0899,
+   "observed": 0.0689,
+   "n": 4282
+  },
+  {
+   "predicted": 0.1224,
+   "observed": 0.102,
+   "n": 4283
+  },
+  {
+   "predicted": 0.1497,
+   "observed": 0.1382,
+   "n": 4283
+  },
+  {
+   "predicted": 0.1743,
+   "observed": 0.16,
+   "n": 4282
+  },
+  {
+   "predicted": 0.2028,
+   "observed": 0.1989,
+   "n": 4283
+  },
+  {
+   "predicted": 0.2425,
+   "observed": 0.2221,
+   "n": 4282
+  },
+  {
+   "predicted": 0.3044,
+   "observed": 0.3024,
+   "n": 4283
+  },
+  {
+   "predicted": 0.4271,
+   "observed": 0.4163,
+   "n": 4283
+  }
+ ],
+ "importance": [
+  {
+   "name": "Tube leaks in the past year",
+   "value": 0.6021
+  },
+  {
+   "name": "Unit size",
+   "value": 0.1391
+  },
+  {
+   "name": "Unit age",
+   "value": 0.0924
+  },
+  {
+   "name": "Forced outages in the past 90 days",
+   "value": 0.0797
+  },
+  {
+   "name": "Coal stock at the station",
+   "value": 0.0561
+  },
+  {
+   "name": "Days since a long planned outage",
+   "value": 0.049
+  },
+  {
+   "name": "Average load, past 30 days",
+   "value": 0.0298
+  },
+  {
+   "name": "Days since a reserve shutdown",
+   "value": 0.0283
+  },
+  {
+   "name": "Days since any other outage",
+   "value": 0.0277
+  },
+  {
+   "name": "Load swing, past 7 days",
+   "value": 0.0187
+  },
+  {
+   "name": "Low-load days, past 30 days",
+   "value": 0.0058
+  },
+  {
+   "name": "Reserve-shutdown returns, past 90 days",
+   "value": 0.0038
+  },
+  {
+   "name": "Deep low-load days, past 30 days",
+   "value": 0.0036
+  },
+  {
+   "name": "Supercritical design",
+   "value": 0.0025
+  },
+  {
+   "name": "Reserve-shutdown returns, past 30 days",
+   "value": 0.0013
+  }
+ ]
+}

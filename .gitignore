@@ -13,3 +13,8 @@ data/panel.parquet
 .claude/
 SPEC.md
 ROADMAP.md
+web/public/data/
+web/AGENTS.md
+web/GEMINI.md
+data/spells.parquet
+data/risk_scores.json

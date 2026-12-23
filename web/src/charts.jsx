@@ -54,7 +54,6 @@ export function HazardCurve({ tube, control, max = 3, min = 0.4 }) {
         <svg width={w} height={h} role="img" aria-label={`Tube leak rate by days since return, as a multiple of the unit's usual rate. ${tube.map((d) => `Days ${d.from} to ${d.to}: ${fmt(d.rr)}`).join('. ')}.`}
           onPointerLeave={() => setHot(null)}>
           {ticks.map((t) => <g key={t}><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} className={t === 1 ? 'grid one' : 'grid'} /><text x={m.l - 8} y={y(t) + 5} textAnchor="end">{t}×</text></g>)}
-          <text x={w - m.r} y={y(1) + 20} textAnchor="end" className="one-label">the unit’s own usual rate</text>
           {control.map((d, i) => { const [r, lo, hi] = at(tube.length + i); return (
             <g key={`c${d.from}`} className="control"><rect x={x(d.from) + 1} width={Math.max(x(d.to + 1) - x(d.from) - 2, 1)} y={y(hi)} height={Math.max(y(lo) - y(hi), 0)} />
               <line x1={x(d.from) + 1} x2={x(d.to + 1) - 1} y1={y(r)} y2={y(r)} /></g>); })}
@@ -68,7 +67,7 @@ export function HazardCurve({ tube, control, max = 3, min = 0.4 }) {
       )}
       <p className="chart-read" aria-live="polite">
         {cur ? <>Days {cur[0].from} to {cur[0].to}: tube leaks at <b>{fmt(cur[0].rr)}</b> the usual rate ({cur[0].lo.toFixed(2)} to {cur[0].hi.toFixed(2)}){cur[1] && <>; fuel, water and grid outages at {fmt(cur[1].rr)}</>}.</>
-          : <><i className="sw tubekey" />Tube leaks <i className="sw controlkey" />Fuel, water and grid outages. Shaded blocks are 95% intervals.</>}
+          : <><i className="sw tubekey" />Tube leaks <i className="sw controlkey" />Fuel, water and grid outages. 1× is the unit’s own usual rate. Shaded blocks are 95% intervals.</>}
       </p>
     </div>
   );

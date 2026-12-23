@@ -66,7 +66,7 @@ def evaluate(d):
             "brier": round(brier_score_loss(te.label, pred), 5),
             "brier_baseline": round(brier_score_loss(te.label, rate), 5),
             "base_rate_train": round(float(base), 4), "base_rate_test": round(float(te.label.mean()), 4),
-            "n_train": len(tr), "n_test": len(te), "calibration": cal.to_dict("records")}
+            "n_train": len(tr), "n_test": len(te), "calibration": [{k: round(float(v), 4) for k, v in r.items()} for r in cal.to_dict("records")]}
 
 
 def score(p, m):
