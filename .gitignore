@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+data/raw/
+data/ref/
+data/*.log
+data/peek.py
+data/panel.parquet
+.hallmark/
+.claude/
+SPEC.md
+ROADMAP.md
