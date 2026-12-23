@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Embers, Pile, facets, glowSprite, lumpSprites, rng } from './coal.js';
-import { CLS, getPalette, reducedMotion, setFire, unitName, useFire, useSize } from './util.js';
+import { CLS, getPalette, reducedMotion, setFire, unitName, useFire, useSize, useStill } from './util.js';
 
 const rgbOf = (s) => {
   const c = document.createElement('canvas').getContext('2d'); c.fillStyle = s; c.fillRect(0, 0, 1, 1);
@@ -10,7 +10,7 @@ const token = (name) => rgbOf(getComputedStyle(document.documentElement).getProp
 
 export function FireSwitch() {
   const on = useFire();
-  if (reducedMotion()) return null;
+  if (useStill()) return null;
   return <button type="button" className="textlink fire-switch" onClick={() => setFire(!on)}>{on ? 'Pause the fire' : 'Light the fire'}</button>;
 }
 
@@ -118,7 +118,7 @@ export function FirePile({ site, cells, open }) {
   return (
     <figure className="pile">
       <div ref={box}>
-        <canvas ref={canvas} style={{ height: h }} role="img" aria-label={`A coal fire with one lump for each of ${lumps.length} units. ${lumps.length - cold} are burning, ${cold} are cold at the bottom of the heap. Every unit can also be found by name below.`}
+        <canvas ref={canvas} style={w ? { height: h } : undefined} role="img" aria-label={`A coal fire with one lump for each of ${lumps.length} units. ${lumps.length - cold} are burning, ${cold} are cold at the bottom of the heap. Every unit can also be found by name below.`}
           onPointerMove={(e) => api.current.point?.(e)} onPointerDown={(e) => api.current.point?.(e)} onPointerLeave={(e) => e.pointerType === 'mouse' && api.current.leave?.()}
           onClick={(e) => e.nativeEvent.pointerType !== 'touch' && at && open(at.u.id)} />
       </div>
@@ -174,7 +174,7 @@ export function Seam({ seed = 3, flip = false }) {
     if (!reducedMotion()) { el.addEventListener('pointermove', move); el.addEventListener('pointerleave', out); }
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', out); };
   }, [w, h, seed, flip]);
-  return <div className={flip ? 'seam flip' : 'seam'} ref={box} aria-hidden="true"><canvas ref={canvas} style={{ height: h }} /></div>;
+  return <div className={flip ? 'seam flip' : 'seam'} ref={box} aria-hidden="true"><canvas ref={canvas} style={w ? { height: h } : undefined} /></div>;
 }
 
 /** Heat coming off the top of the wall: glow and sparks follow the load of the units standing under them. */

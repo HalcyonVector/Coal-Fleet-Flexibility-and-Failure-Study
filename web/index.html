@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-astryx-theme="boiler" data-astryx-scheme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,10 +7,12 @@
     <title>Does flexing break coal plants?</title>
     <meta name="description" content="Every coal unit of 200 MW class or larger in India, every day since April 2019: how it ran, when it stopped, and whether stopping and restarting makes boiler tubes leak." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%236b2a1e'/%3E%3Cpath d='M3 2h2v12H3zM7 6h2v8H7zM11 4h2v10h-2z' fill='%23f6b04a'/%3E%3C/svg%3E" />
+    <link rel="preload" href="%BASE_URL%data/wall.bin" as="fetch" crossorigin fetchpriority="low" />
+    <script>if (location.hash.startsWith('#/unit/')) document.documentElement.classList.add('elsewhere');</script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>This page draws its charts with JavaScript. The method and results are also written up in the project README.</noscript>
+    <noscript>The drawings and some chart marks need JavaScript. The figures are all in the text and tables.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

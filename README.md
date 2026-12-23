@@ -150,6 +150,7 @@ CO2 database, station and reason maps -> panel (unit-days, outage spells)
 
 - **The method.** Each model is a Poisson rate model on unit-days with an effect for every unit and every calendar month, an allowance for hours online, and standard errors clustered by station. Exposure always comes from days before the day being tested.
 - **Study and site are separate.** The results in `data/results.json` are fixed. The daily job only adds new reports, updates the fleet view and rescores the risk model.
+- **The page arrives readable.** The build renders the fleet page's text and tables into the HTML, with the site data after them. The browser then loads the weekly record and draws the wall, the fire and the charts.
 - **The daily job** runs twice a day, keeps new rows in one replaceable release file so the repository does not grow, and fails visibly if the newest report is more than four days old.
 
 ### Differences from the plan

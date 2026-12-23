@@ -11,7 +11,7 @@ import { longDate, num, parseDay, useSize } from './util.js';
 export default function Home({ site, cells, open, restore }) {
   const { results: R, counts, coverage, yearly } = site;
   const [ret, setRet] = useState('rsd');
-  useLayoutEffect(() => { document.title = 'Does flexing break coal plants?'; window.scrollTo(0, restore || 0); }, [restore]);
+  useLayoutEffect(() => { document.title = 'Does flexing break coal plants?'; if (restore !== null) window.scrollTo(0, restore); }, [restore]);
   const H = [['Subcritical units', R.h4_supercritical.no], ['Supercritical units', R.h4_supercritical.yes], ['Under 25 years old', R.h4_age.no], ['25 years or older', R.h4_age.yes]];
   const names = { tube: 'Boiler tube leaks', mechanical: 'Other boiler and turbine faults', electrical: 'Electrical faults', external: 'Fuel, water and grid' };
   const cur = R.curve_tube[ret]; const ctl = R.curve_external[ret];
@@ -121,7 +121,7 @@ function Placebo({ draws, real }) {
   const base = Math.max(100, 8 * Math.max(...Object.values(bins)) + 36);
   return (
     <figure className="placebo">
-      <div ref={ref}><svg width={w} height={base + 30} role="img" aria-label={`${draws.length} runs with fake restart dates gave rate ratios from ${Math.min(...draws).toFixed(2)} to ${Math.max(...draws).toFixed(2)}. The real dates gave ${real.toFixed(2)}.`}>
+      <div ref={ref}><svg width={w} height={base + 30} viewBox={`0 0 ${w} ${base + 30}`} role="img" aria-label={`${draws.length} runs with fake restart dates gave rate ratios from ${Math.min(...draws).toFixed(2)} to ${Math.max(...draws).toFixed(2)}. The real dates gave ${real.toFixed(2)}.`}>
         <line x1="0" x2={w} y1={base} y2={base} className="grid one" />
         {draws.map((d, i) => { const b = Math.round(x(d) / 9); seen[b] = (seen[b] || 0) + 1; return <circle key={i} cx={b * 9} cy={base - 8 * seen[b] + 2} r="3.4" className="fake" />; })}
         <line x1={x(real)} x2={x(real)} y1="22" y2={base} className="real" />

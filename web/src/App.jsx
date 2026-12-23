@@ -5,9 +5,9 @@ import Home from './Home.jsx';
 import Unit from './Unit.jsx';
 import Footer from './Footer.jsx';
 
-const readHash = () => (window.location.hash.match(/^#\/unit\/([a-z0-9-]+)$/) || [])[1] || null;
+export const readHash = () => (window.location.hash.match(/^#\/unit\/([a-z0-9-]+)$/) || [])[1] || null;
 const cache = new Map();
-const loadUnit = (id) => {
+export const loadUnit = (id) => {
   if (!cache.has(id)) {
     cache.set(id, fetch(`./data/units/${id}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .catch((e) => { cache.delete(id); throw e; }));
@@ -15,18 +15,12 @@ const loadUnit = (id) => {
   return cache.get(id);
 };
 
-export default function App() {
-  const [site, setSite] = useState(null);
-  const [cells, setCells] = useState(null);
-  const [error, setError] = useState(false);
-  const [view, setView] = useState({ id: null, data: null, missing: false });
-  const scroll = useRef(0);
-  const current = useRef(null);
-
-  useEffect(() => {
-    Promise.all([fetch('./data/site.json').then((r) => r.json()), fetch('./data/wall.bin').then((r) => r.arrayBuffer())])
-      .then(([s, b]) => { setSite(s); setCells(new Uint8Array(b)); }).catch(() => setError(true));
-  }, []);
+/** `start` is the view the page opens on: the fleet, unless the address names a unit. */
+export default function App({ site, cells, start = { id: null, data: null, missing: false } }) {
+  const [view, setView] = useState(start);
+  // Where to return to on the fleet page. Null on opening it, so the reader's own place is kept.
+  const scroll = useRef(start.id ? 0 : null);
+  const current = useRef(start.id);
 
   // Load the unit first, then switch, so the strip in the list can travel to the new page.
   const go = useCallback(async (id) => {
@@ -52,10 +46,6 @@ export default function App() {
 
   const open = useCallback((id) => { window.location.hash = `/unit/${id}`; }, []);
 
-  if (error) {
-    return <main className="load-fail"><h1>The fleet record did not load</h1><p>Check your connection, then reload the page.</p></main>;
-  }
-  if (!site || !cells) return <main className="loading" aria-busy="true"><p>Loading the fleet record…</p></main>;
   const slide = { 'nav-forward': 'nav-forward', 'nav-back': 'nav-back', default: 'none' };
   return (
     <Theme theme={boilerTheme} mode="light">

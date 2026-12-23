@@ -79,7 +79,16 @@ main > section, .unit > header, .unit-body, .foot { padding-inline: max(var(--ed
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .textlink:hover { text-decoration-thickness: 2px; }
 .note { font-size: var(--text-s); color: var(--ink-2); max-width: 68ch; }
-.loading, .load-fail { min-height: 100vh; display: grid; place-content: center; gap: var(--s3); background: var(--oxide); color: var(--pale); padding: var(--edge); }
+.load-note { padding: var(--s3) var(--edge); background: var(--soot); color: var(--pale); }
+/* The built page opens on the fleet. A link to one unit stays hidden until that unit is drawn. */
+.elsewhere #root { visibility: hidden; }
+
+/* Heights the drawings will have, held in the built page until each is measured and drawn. */
+.wall-frame > canvas { height: 500px; } .pile canvas { height: 480px; } .seam canvas { height: 120px; }
+.hazard .chart-space { height: 440px; } .trend .chart-space { height: 230px; } .placebo svg { max-width: 100%; }
+@media (max-width: 703px) { .pile canvas { height: 440px; } }
+@media (max-width: 639px) { .wall-frame > canvas { height: 360px; } .seam canvas { height: 74px; } }
+@media (max-width: 615px) { .hazard .chart-space { height: 320px; } }
 
 /* hero: the painted casing, then the wall */
 .hero { background: var(--oxide); color: var(--pale); padding-top: var(--s4); }

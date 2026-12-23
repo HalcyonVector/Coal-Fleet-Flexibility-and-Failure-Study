@@ -17,6 +17,10 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      # The site build renders the page from this data.
+      - run: python panel/build.py
+      - run: python analysis/risk.py --score
+      - run: python analysis/export_site.py
       - uses: actions/setup-node@v4
         with:
           node-version: 24

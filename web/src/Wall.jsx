@@ -287,8 +287,8 @@ export default function Wall({ site, cells, open }) {
     <figure className="wall" aria-labelledby="wall-title">
       <div className="wall-frame" ref={box}>
         <Radiance heats={heats} />
-        <canvas ref={canvas} style={{ height }} tabIndex={0} role="application"
-          aria-label={`${n} coal units in ${tubes} tubes, ${weeks} weeks from bottom to top, coloured by output. Use the arrow keys to read a tube; its units are then listed below as links.`}
+        <canvas ref={canvas} style={width ? { height } : undefined} tabIndex={0} role="application"
+          aria-label={`${n} coal units${width ? ` in ${tubes} tubes` : ''}, ${weeks} weeks from bottom to top, coloured by output. Use the arrow keys to read a tube; its units are then listed below as links.`}
           onPointerMove={(ev) => !pinned && ev.pointerType === 'mouse' && setAt(point(ev))} onPointerLeave={() => !pinned && setAt(null)}
           onClick={click} onKeyDown={key} />
         {mode === 'all' && years.map(([y, k]) => <span key={y} className="wall-year" style={{ bottom: `${k * 100}%` }}>{y}</span>)}
@@ -319,7 +319,7 @@ export default function Wall({ site, cells, open }) {
         </> : <p>Point at a tube to read it. Click or tap to see its units.</p>}
       </div><FireSwitch /></div>
       <figcaption>
-        <span id="wall-title">Each tube is about {each} coal units that sit together in this order. Time runs upward from April 2019; the closed band in 2020 is missing reports.</span>
+        <span id="wall-title">Each tube is {width ? `about ${each}` : 'a few'} coal units that sit together in this order. Time runs upward from April 2019; the closed band in 2020 is missing reports.</span>
         <ul className="legend">
           <li className="legend-heat"><span>0%</span><i /><span>100% of capacity generated</span></li>
           <li><i className="sw leak" />Steam: a recorded tube leak</li>

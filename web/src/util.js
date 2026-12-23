@@ -73,8 +73,14 @@ export const codeText = (v) => (v <= 120 ? `${v}% load`
   : ({ 200: 'reserve shutdown', 201: 'planned maintenance', 202: 'out, boiler tube leak', 203: 'out, boiler or turbine fault',
     204: 'out, electrical fault', 205: 'out, fuel, water or grid', 206: 'not in service', 254: 'no report', 255: 'not in service' }[v] || 'off'));
 
+const never = () => () => {};
+/** False in the built page and while the browser takes it over, then true. For anything that reads colours from the page. */
+export const useDrawn = () => useSyncExternalStore(never, () => true, () => false);
+export const useStill = () => useSyncExternalStore(never, reducedMotion, () => false);
+
+/** Width of an element, or 0 in the built page, where nothing can be measured. */
 export function useSize(ref) {
-  const [w, setW] = useState(() => window.innerWidth);
+  const [w, setW] = useState(0);
   // Measured before the first paint, so nothing jumps and a page transition sees the finished layout.
   useLayoutEffect(() => {
     setW(Math.round(ref.current.getBoundingClientRect().width));
@@ -87,7 +93,9 @@ export function useSize(ref) {
 
 /** True once the element has come into view. Content is already laid out; only the drawing-in waits. */
 export function useSeen(ref, margin = '-15%') {
-  const [seen, set] = useState(() => reducedMotion());
+  const still = useStill();
+  const [come, set] = useState(false);
+  const seen = still || come;
   useEffect(() => {
     if (seen) return undefined;
     const o = new IntersectionObserver(([e]) => e.isIntersecting && set(true), { rootMargin: `0px 0px ${margin} 0px` });
@@ -100,7 +108,7 @@ export function useSeen(ref, margin = '-15%') {
 // One switch stops every looping flame on the page.
 let burning = true;
 const watchers = new Set();
-export const useFire = () => useSyncExternalStore((f) => { watchers.add(f); return () => watchers.delete(f); }, () => burning);
+export const useFire = () => useSyncExternalStore((f) => { watchers.add(f); return () => watchers.delete(f); }, () => burning, () => true);
 export const setFire = (v) => { burning = v; watchers.forEach((f) => f()); };
 
 export const easeOut = (t) => 1 - (1 - t) ** 4;

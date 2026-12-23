@@ -50,7 +50,7 @@ export function HazardCurve({ tube, control, max = 3, min = 0.4 }) {
   const cur = hot !== null && [tube[hot], control[hot]];
   return (
     <div className="hazard" ref={ref}>
-      {w > 0 && (
+      {w === 0 ? <div className="chart-space" /> : (
         <svg width={w} height={h} role="img" aria-label={`Tube leak rate by days since return, as a multiple of the unit's usual rate. ${tube.map((d) => `Days ${d.from} to ${d.to}: ${fmt(d.rr)}`).join('. ')}.`}
           onPointerLeave={() => setHot(null)}>
           {ticks.map((t) => <g key={t}><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} className={t === 1 ? 'grid one' : 'grid'} /><text x={m.l - 8} y={y(t) + 5} textAnchor="end">{t}×</text></g>)}
@@ -90,7 +90,7 @@ export function YearLines({ rows, series, partial }) {
             <svg viewBox="0 0 300 148" role="img" aria-label={`${s.label}: ${rows.map((r) => `${r.y}, ${num(r[s.key], s.dp)}${s.unit}`).join('; ')}`}>
               <line x1="0" x2="300" y1="122" y2="122" className="grid one" />
               <polyline points={d} pathLength="1" className="draw" />
-              {rows.map((r, i) => { const [cx, cy] = pt(r, i); return <circle key={r.y} cx={cx} cy={cy} r="4"><title>{r.y}: {num(r[s.key], s.dp)}{s.unit}</title></circle>; })}
+              {rows.map((r, i) => { const [cx, cy] = pt(r, i); return <circle key={r.y} cx={cx} cy={cy} r="4"><title>{`${r.y}: ${num(r[s.key], s.dp)}${s.unit}`}</title></circle>; })}
               <text x={pt(a, 0)[0] - 4} y={pt(a, 0)[1] - 12}>{num(a[s.key], s.dp)}{s.unit}</text>
               <text x="296" y={pt(b, rows.length - 1)[1] - 12} textAnchor="end">{num(b[s.key], s.dp)}{s.unit}</text>
               <text x="4" y="142" className="yr">{a.y}</text><text x="296" y="142" textAnchor="end" className="yr">{b.y}</text>

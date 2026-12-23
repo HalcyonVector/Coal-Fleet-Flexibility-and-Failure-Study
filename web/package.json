@@ -8,7 +8,7 @@
   "author": "Sagnik (https://github.com/HalcyonVector)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/prerender.jsx --outDir node_modules/.prerender && node prerender.js",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -3,16 +3,16 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Typeahead } from '@astryxdesign/core/Typeahead';
 import { FirePile } from './Coal.jsx';
 import { Legend } from './Wall.jsx';
-import { CLASS_KEYS, CLS, getPalette, longDate, num, parseDay, sentence, shortDate, unitName, useSize } from './util.js';
+import { CLASS_KEYS, CLS, getPalette, longDate, num, parseDay, sentence, shortDate, unitName, useDrawn, useSize } from './util.js';
 
 /** The last 52 weeks of one unit, drawn as a bar of tube. It travels to the unit page when opened. */
 export function MiniStrip({ codes, name }) {
-  const { css } = getPalette();
+  const css = useDrawn() && getPalette().css;
   const n = codes.length;
   return (
     <ViewTransition name={name} share="strip" default="none">
       <svg className="mini" viewBox={`0 0 ${n} 1`} preserveAspectRatio="none" aria-hidden="true">
-        {[...codes].map((c, i) => <rect key={i} x={i} width="1.05" height="1" fill={css[c]} />)}
+        {css && [...codes].map((c, i) => <rect key={i} x={i} width="1.05" height="1" fill={css[c]} />)}
       </svg>
     </ViewTransition>
   );
@@ -41,7 +41,7 @@ function OutTrend({ trend }) {
   return (
     <div className="trend" ref={ref}>
       <p className="trend-read" aria-live="polite"><b>{shortDate(parseDay(d.d))}</b> {num(d.gw.reduce((a, b) => a + b, 0), 1)} GW out, {num(d.gw[0], 1)} GW of it to tube leaks</p>
-      {w > 0 && (
+      {w === 0 ? <div className="chart-space" /> : (
         <svg width={w} height={h} role="img" aria-label="Capacity out of service over the last 90 days, by cause" onPointerMove={move} onPointerLeave={() => setHot(null)}>
           {bands.map((b) => <path key={b.c} className={`band ${b.c}`} d={`M${b.hi.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('L')}L${b.lo.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse().join('L')}Z`} />)}
           {hot !== null && <line x1={x(hot)} x2={x(hot)} y1="0" y2={h} className="cross" />}
