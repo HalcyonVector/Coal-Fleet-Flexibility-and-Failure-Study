@@ -49,13 +49,31 @@ def fetch(session, report, day):
     return status, b""
 
 
+def downloaded():
+    """(day, report) pairs that coverage.csv records as fetched, wherever the raw file is now."""
+    with COVERAGE.open(newline="") as fh:
+        return {(dt.date.fromisoformat(r["date"]), int(r["report"])) for r in csv.DictReader(fh) if r["status"] == "200"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--reports", type=int, nargs="+", default=[2, 15])
     ap.add_argument("--from", dest="start", type=dt.date.fromisoformat, default=FIRST)
     ap.add_argument("--to", dest="end", type=dt.date.fromisoformat,
                     default=dt.date.today() - dt.timedelta(days=1))
+    ap.add_argument("--missing", type=int, metavar="DAYS",
+                    help="only days in the last DAYS that coverage.csv does not list as downloaded")
+    ap.add_argument("--check-fresh", type=int, metavar="DAYS",
+                    help="download nothing; exit with an error if the newest report is older than DAYS")
     a = ap.parse_args()
+    if a.check_fresh is not None:
+        newest = max(day for day, report in downloaded() if report == 2)
+        age = (dt.date.today() - newest).days
+        print(f"newest Sub-report 2: {newest}, {age} days old")
+        raise SystemExit(age > a.check_fresh)
+    have = set()
+    if a.missing:
+        a.start, have = max(FIRST, a.end - dt.timedelta(a.missing)), downloaded()
     COVERAGE.parent.mkdir(parents=True, exist_ok=True)
     fresh = not COVERAGE.exists()
     session = requests.Session()
@@ -66,7 +84,7 @@ def main():
             log.writerow(["date", "report", "status", "bytes", "sha256"])
         for report in a.reports:
             days = [a.start + dt.timedelta(n) for n in range((a.end - a.start).days + 1)]
-            todo = [d for d in days if not raw_path(report, d).exists()]
+            todo = [d for d in days if not raw_path(report, d).exists() and (d, report) not in have]
             print(f"dgr{report}: {len(todo)} to fetch", flush=True)
             for i, day in enumerate(todo, 1):
                 t0 = time.monotonic()

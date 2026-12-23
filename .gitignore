@@ -4,6 +4,7 @@ dist/
 __pycache__/
 .pytest_cache/
 data/raw/
+live.tar.gz
 data/ref/
 data/*.log
 data/peek.py

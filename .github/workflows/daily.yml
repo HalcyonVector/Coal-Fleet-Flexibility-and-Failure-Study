@@ -1,0 +1,64 @@
+# Fetch the newest CEA reports, refresh the fleet status and risk scores, and publish the site.
+# The study results themselves are not refitted here: data/results.json is the committed analysis.
+# New rows live in one release asset that is replaced on every run, so the repository does not grow.
+name: Daily refresh
+on:
+  schedule:
+    - cron: "40 5 * * *"
+    - cron: "40 13 * * *" # second chance for late reports
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: daily
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONWARNINGS: ignore
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore rows collected since the last commit
+        run: |
+          if gh release view live-data >/dev/null 2>&1; then
+            gh release download live-data --pattern live.tar.gz --clobber
+            tar -xzf live.tar.gz
+          fi
+      - name: Fetch missing reports
+        run: python collector/sweep.py --reports 2 --missing 45
+      - run: python parser/build.py
+      - run: python panel/build.py
+      - run: python analysis/risk.py --score
+      - run: python analysis/export_site.py
+      - name: Save the rows
+        run: |
+          tar -czf live.tar.gz data/units_*.parquet data/coverage.csv data/parse_status.csv
+          gh release view live-data >/dev/null 2>&1 || gh release create live-data --title "Live data" --notes "Rows collected since the last commit. Replaced by every daily run."
+          gh release upload live-data live.tar.gz --clobber
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Fail if the newest report is more than four days old
+        run: python collector/sweep.py --check-fresh 4

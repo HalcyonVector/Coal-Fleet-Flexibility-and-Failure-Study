@@ -11,8 +11,10 @@ from pathlib import Path
 import pandas as pd
 import xlrd
 
-PARSER_VERSION = "1.2"
+PARSER_VERSION = "1.3"
 REGIONS = {"NORTHERN", "WESTERN", "SOUTHERN", "EASTERN", "NORTH EASTERN"}
+# Stations still being built are listed with no capacity, which makes them look like a state heading.
+NOT_A_STATE = re.compile(r"\b(\w*TPP|\w*TPS|HPS|PSP|PFBR|PROJECT)\b")
 TOLERANCE = 0.005  # station total vs unit sum
 CODES = {"P": "P", "S": "S", "L": "L", "*": "*"}
 
@@ -98,8 +100,8 @@ def parse_bytes(body: bytes, day):
         elif cap is None:
             if up in REGIONS:
                 ctx["region"] = up
-            elif re.fullmatch(r"[A-Z .&()\-]+", up) and len(up) < 45:
-                ctx["state"] = up
+            elif re.fullmatch(r"[A-Z .&()\-]+", up) and len(up) < 45 and not NOT_A_STATE.search(up):
+                ctx["state"] = up.strip(". ")
         else:
             ctx["station"] = up
             stations.append({

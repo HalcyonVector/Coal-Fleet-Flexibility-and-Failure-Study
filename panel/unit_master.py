@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
+REGISTER = ROOT / "data/external/co2_register.csv"
 MIN_MW = 195  # keeps the 195 MW Kota and Muzaffarpur sets, nominally 200 MW class
 
 
@@ -26,9 +27,14 @@ def register(path):
 
 
 def cdb():
+    """The register is kept as a small CSV; delete it to rebuild from the workbooks in data/ref/."""
+    if REGISTER.exists():
+        return pd.read_csv(REGISTER, parse_dates=["comm"])
     new = register(glob.glob(str(ROOT / "data/ref/a/co2v22.xlsx"))[0])
     old = register(glob.glob(str(ROOT / "data/ref/v15/*.xlsm"))[0])
-    return pd.concat([new, old]).drop_duplicates(["name", "unit"], keep="first")
+    d = pd.concat([new, old]).drop_duplicates(["name", "unit"], keep="first")
+    d.to_csv(REGISTER, index=False)
+    return d
 
 
 def build(units: pd.DataFrame) -> pd.DataFrame:

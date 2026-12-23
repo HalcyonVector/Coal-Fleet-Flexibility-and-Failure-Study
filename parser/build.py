@@ -35,9 +35,7 @@ def main():
     old = pd.read_csv(status_path, dtype={"parser_version": str}) if status_path.exists() else pd.DataFrame()
     done = set()
     if len(old):
-        old = old[old.parser_version == PARSER_VERSION]
-        done = set(old.loc[old.status != "failed", "date"])
-        old = old[old.date.isin(done)]
+        done = set(old.loc[(old.parser_version == PARSER_VERSION) & (old.status != "failed"), "date"])
     statuses = [old]
     for folder in sorted((DATA / "raw" / "dgr2").glob("[0-9]*")):
         files = [f for f in sorted(folder.glob("*.xls.gz")) if f.name[5:15] not in done]
@@ -49,11 +47,12 @@ def main():
         dest = DATA / f"units_{folder.name}.parquet"
         if dest.exists():
             prev = pd.read_parquet(dest)
-            frames.insert(0, prev[prev.date.dt.strftime("%Y-%m-%d").isin(done)])
+            # Keep every day not parsed just now, including days whose raw file is no longer here.
+            frames.insert(0, prev[~prev.date.dt.strftime("%Y-%m-%d").isin({s["date"] for _, s in out if s["status"] != "failed"})])
         pd.concat(frames, ignore_index=True).sort_values("date", kind="stable").to_parquet(dest, index=False)
         statuses.append(pd.DataFrame([s for _, s in out]))
         print(f"{dt.datetime.now():%H:%M:%S} {folder.name}: {len(files)} files", flush=True)
-    st = pd.concat(statuses, ignore_index=True).sort_values("date")
+    st = pd.concat(statuses, ignore_index=True).drop_duplicates("date", keep="last").sort_values("date")
     st.to_csv(status_path, index=False)
     print(st.status.value_counts().to_string())
     print(st[st.status != "ok"].head(20).to_string())
