@@ -6,6 +6,8 @@ Built with pandas, SciPy, XGBoost and React on public data: CEA daily generation
 
 > **What it's for:** checking a contested engineering claim against the full public record, with the questions and models fixed before any result was seen.
 
+**Live demo:** [halcyonvector.github.io/Coal-Fleet-Flexibility-and-Failure-Study](https://halcyonvector.github.io/Coal-Fleet-Flexibility-and-Failure-Study/)
+
 ![The first screen: every coal unit drawn as a vertical boiler tube, coloured by weekly load since April 2019, with tube leaks marked in white](docs/screenshots/wall.png)
 
 ![The fleet on 21 December 2026 as a coal fire: each lump is one unit, glowing if it is running and cold if it is stopped](docs/screenshots/fleet.png)
