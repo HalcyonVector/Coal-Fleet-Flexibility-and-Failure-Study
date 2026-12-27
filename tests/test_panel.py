@@ -69,7 +69,7 @@ def test_overlapping_spells_are_cut_at_the_next_start():
 
 def make(start_rsd=40, end_rsd=43, leak=60, n=80):
     days = pd.date_range("2024-01-01", periods=n)
-    out = [("%s" % d.date(), "", None, None, "", 9.0) for d in days]
+    out = [("{}".format(d.date()), "", None, None, "", 9.0) for d in days]
     g = rows(*out)
     for a, b in ((start_rsd, end_rsd), (leak, leak + 2)):
         g.loc[a + 1 : b - 1, "actual_mu"] = 0.0

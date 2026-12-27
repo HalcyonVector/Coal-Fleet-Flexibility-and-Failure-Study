@@ -5,7 +5,6 @@ years. State, sector, fuel type and station come from the header rows above each
 """
 
 import gzip
-import io
 import re
 from pathlib import Path
 

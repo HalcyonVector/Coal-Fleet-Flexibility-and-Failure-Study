@@ -11,7 +11,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from panel.reasons import load_map  # noqa: E402
-from panel.unit_master import MIN_MW, ROOT, build as build_master, load_units  # noqa: E402
+from panel.unit_master import MIN_MW, ROOT, load_units  # noqa: E402
+from panel.unit_master import build as build_master
 
 ONE_DAY = pd.Timedelta("1D")
 FORCED = ["tube", "mechanical", "electrical", "external"]

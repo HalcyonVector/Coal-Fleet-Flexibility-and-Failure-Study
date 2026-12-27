@@ -10,7 +10,6 @@ days before the day at risk, and repeats it for failures that load swings should
 import json
 
 import pandas as pd
-
 from models import CLASSES, ROOT, fit, load, row
 
 

@@ -6,7 +6,6 @@ fills in units that have since retired.
 """
 
 import glob
-import sys
 from pathlib import Path
 
 import pandas as pd
