@@ -7,8 +7,18 @@ const site = {
   name: 'site',
   transformIndexHtml() {
     const file = new URL('./public/data/site.json', import.meta.url);
-    if (!existsSync(file)) throw new Error('web/public/data/site.json is missing. Run python analysis/export_site.py first.');
-    return [{ tag: 'script', attrs: { type: 'application/json', id: 'site' }, children: readFileSync(file, 'utf8').replaceAll('<', '\\u003c'), injectTo: 'body' }];
+    if (!existsSync(file))
+      throw new Error(
+        'web/public/data/site.json is missing. Run python analysis/export_site.py first.',
+      );
+    return [
+      {
+        tag: 'script',
+        attrs: { type: 'application/json', id: 'site' },
+        children: readFileSync(file, 'utf8').replaceAll('<', '\\u003c'),
+        injectTo: 'body',
+      },
+    ];
   },
 };
 

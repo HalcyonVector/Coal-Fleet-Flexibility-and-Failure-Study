@@ -1,0 +1,12 @@
+# Built output, generated themes, saved data and prose are left exactly as written.
+dist/
+public/
+src/theme/boiler.css
+src/theme/boiler.css.d.ts
+src/theme/boiler.d.ts
+src/theme/boiler.js
+src/theme/boiler.variants.d.ts
+*.d.ts
+*.json
+*.md
+*.html

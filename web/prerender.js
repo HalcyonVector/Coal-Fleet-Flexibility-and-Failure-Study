@@ -11,5 +11,8 @@ const page = render(site, new Uint8Array(readFileSync(at('./dist/data/wall.bin')
 for (const part of ['<h1', 'id="finding"', 'id="fleet"', 'id="method"', '<footer']) {
   if (!page.includes(part)) throw new Error(`The rendered page is missing ${part}`);
 }
-writeFileSync(at('./dist/index.html'), html.replace(empty, () => `<div id="root">${page}</div>`));
+writeFileSync(
+  at('./dist/index.html'),
+  html.replace(empty, () => `<div id="root">${page}</div>`),
+);
 console.log(`Wrote ${page.length} characters of page into dist/index.html`);

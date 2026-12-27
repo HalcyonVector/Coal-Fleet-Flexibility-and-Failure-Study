@@ -22,14 +22,22 @@ const MONTH = f({ month: 'long', year: 'numeric' });
 export const longDate = (d) => LONG.format(d);
 export const shortDate = (d) => SHORT.format(d);
 export const monthYear = (d) => MONTH.format(d);
-export const num = (n, dp = 0) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+export const num = (n, dp = 0) =>
+  Number(n).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 export const pct = (rr) => `${Math.abs(Math.round((rr - 1) * 100))}%`;
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const unitName = (u) => `${u.s} ${u.u}`;
 export const sentence = (s) => {
-  const t = s.toLowerCase().replace(/\s*\/\s*/g, ' / ').replace(/\bi\.d\./g, 'I.D.').replace(/\brsd\b/g, 'RSD')
+  const t = s
+    .toLowerCase()
+    .replace(/\s*\/\s*/g, ' / ')
+    .replace(/\bi\.d\./g, 'I.D.')
+    .replace(/\brsd\b/g, 'RSD')
     .replace(/\btube lkg\. at low temp\. superheater zone/, 'low temperature superheater tube leak')
-    .replace(/promlems/, 'problems').replace(/transormer/, 'transformer').replace(/misc?llaneous/, 'miscellaneous').replace(/vaccum/, 'vacuum');
+    .replace(/promlems/, 'problems')
+    .replace(/transormer/, 'transformer')
+    .replace(/misc?llaneous/, 'miscellaneous')
+    .replace(/vaccum/, 'vacuum');
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
@@ -65,17 +73,38 @@ export function getPalette() {
   table[201] = rgb('--off-planned');
   for (const k of [202, 203, 204, 205, 206]) table[k] = rgb('--off-forced');
   table[254] = rgb('--wall-missing');
-  palette = { table, css: table.map((x) => `rgb(${x.join(' ')})`), steam: css.getPropertyValue('--steam').trim(), steamRgb: rgb('--steam') };
+  palette = {
+    table,
+    css: table.map((x) => `rgb(${x.join(' ')})`),
+    steam: css.getPropertyValue('--steam').trim(),
+    steamRgb: rgb('--steam'),
+  };
   return palette;
 }
 
-export const codeText = (v) => (v <= 120 ? `${v}% load`
-  : ({ 200: 'reserve shutdown', 201: 'planned maintenance', 202: 'out, boiler tube leak', 203: 'out, boiler or turbine fault',
-    204: 'out, electrical fault', 205: 'out, fuel, water or grid', 206: 'not in service', 254: 'no report', 255: 'not in service' }[v] || 'off'));
+export const codeText = (v) =>
+  v <= 120
+    ? `${v}% load`
+    : {
+        200: 'reserve shutdown',
+        201: 'planned maintenance',
+        202: 'out, boiler tube leak',
+        203: 'out, boiler or turbine fault',
+        204: 'out, electrical fault',
+        205: 'out, fuel, water or grid',
+        206: 'not in service',
+        254: 'no report',
+        255: 'not in service',
+      }[v] || 'off';
 
 const never = () => () => {};
 /** False in the built page and while the browser takes it over, then true. For anything that reads colours from the page. */
-export const useDrawn = () => useSyncExternalStore(never, () => true, () => false);
+export const useDrawn = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 export const useStill = () => useSyncExternalStore(never, reducedMotion, () => false);
 
 /** Width of an element, or 0 in the built page, where nothing can be measured. */
@@ -98,7 +127,9 @@ export function useSeen(ref, margin = '-15%') {
   const seen = still || come;
   useEffect(() => {
     if (seen) return undefined;
-    const o = new IntersectionObserver(([e]) => e.isIntersecting && set(true), { rootMargin: `0px 0px ${margin} 0px` });
+    const o = new IntersectionObserver(([e]) => e.isIntersecting && set(true), {
+      rootMargin: `0px 0px ${margin} 0px`,
+    });
     o.observe(ref.current);
     return () => o.disconnect();
   }, [seen, ref, margin]);
@@ -108,8 +139,19 @@ export function useSeen(ref, margin = '-15%') {
 // One switch stops every looping flame on the page.
 let burning = true;
 const watchers = new Set();
-export const useFire = () => useSyncExternalStore((f) => { watchers.add(f); return () => watchers.delete(f); }, () => burning, () => true);
-export const setFire = (v) => { burning = v; watchers.forEach((f) => f()); };
+export const useFire = () =>
+  useSyncExternalStore(
+    (f) => {
+      watchers.add(f);
+      return () => watchers.delete(f);
+    },
+    () => burning,
+    () => true,
+  );
+export const setFire = (v) => {
+  burning = v;
+  watchers.forEach((f) => f());
+};
 
 export const easeOut = (t) => 1 - (1 - t) ** 4;
 
@@ -119,13 +161,19 @@ export function useTween(target, ms = 650) {
   const from = useRef(target);
   const key = target.join();
   useEffect(() => {
-    if (reducedMotion()) { from.current = target; set(target); return undefined; }
+    if (reducedMotion()) {
+      from.current = target;
+      set(target);
+      return undefined;
+    }
     const a = from.current.length === target.length ? from.current : target;
-    let raf; const t0 = performance.now();
+    let raf;
+    const t0 = performance.now();
     const step = (t) => {
       const e = easeOut(Math.min(Math.max((t - t0) / ms, 0), 1));
       const v = target.map((b, i) => a[i] + (b - a[i]) * e);
-      from.current = v; set(v);
+      from.current = v;
+      set(v);
       if (e < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

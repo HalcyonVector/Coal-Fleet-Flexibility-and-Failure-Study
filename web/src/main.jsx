@@ -22,7 +22,12 @@ async function loadCells() {
 try {
   const id = readHash();
   const [cells, data] = await Promise.all([loadCells(), id && loadUnit(id).catch(() => null)]);
-  if (id) flushSync(() => createRoot(root).render(<App site={site} cells={cells} start={{ id, data, missing: !data }} />));
+  if (id)
+    flushSync(() =>
+      createRoot(root).render(
+        <App site={site} cells={cells} start={{ id, data, missing: !data }} />,
+      ),
+    );
   // The published page already holds the fleet view. The development server sends an empty one.
   else if (root.hasChildNodes()) hydrateRoot(root, <App site={site} cells={cells} />);
   else createRoot(root).render(<App site={site} cells={cells} />);
@@ -31,7 +36,8 @@ try {
   const note = document.createElement('p');
   note.className = 'load-note';
   note.role = 'alert';
-  note.textContent = 'The weekly record did not load, so the drawings are missing. Reload the page to try again.';
+  note.textContent =
+    'The weekly record did not load, so the drawings are missing. Reload the page to try again.';
   root.prepend(note);
 }
 document.documentElement.classList.remove('elsewhere');
