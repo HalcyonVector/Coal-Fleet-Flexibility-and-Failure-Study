@@ -1,4 +1,4 @@
-// Drawing kit for lumps of coal, embers and glow. Colours come from page.css through getPalette().
+// Drawing kit for lumps of coal, embers and glow. Colours come from styles/ through getPalette().
 export const rng = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

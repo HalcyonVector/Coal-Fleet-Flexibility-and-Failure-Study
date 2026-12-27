@@ -1,0 +1,351 @@
+/* one unit */
+.unit > header {
+  background: var(--oxide);
+  color: var(--pale);
+  padding-block: var(--s4) var(--s6);
+}
+.unit nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--s5);
+  flex-wrap: wrap;
+}
+.unit-find {
+  width: min(22rem, 100%);
+}
+.back {
+  padding-block: var(--s2);
+}
+.unit h1 {
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: 0.9;
+  margin-top: var(--s6);
+}
+.unit > header > p {
+  font-size: var(--text-lead);
+  max-width: 62ch;
+  margin-block: var(--s4) var(--s5);
+}
+.cal {
+  background: var(--oxide);
+}
+.cal-body {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+.cal ol {
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+.cal li {
+  display: flex;
+  align-items: center;
+}
+.cal canvas {
+  display: block;
+  background: var(--wall-void);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.cal-months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: var(--text-s);
+  color: var(--pale-2);
+}
+.unit-body {
+  background: var(--ash-2);
+  padding-block: var(--s7) var(--s8);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s7);
+}
+.unit h2 {
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+}
+.risk p {
+  margin-top: var(--s3);
+}
+.factors {
+  margin-top: var(--s5);
+}
+.factors caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: var(--s2);
+}
+.factors th {
+  padding-block: var(--s2);
+  width: 48%;
+  line-height: 1.3;
+}
+.factors small {
+  color: var(--ink-2);
+}
+.fx {
+  position: relative;
+}
+.fx::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  inset-block: 0;
+  width: 1px;
+  background: var(--ink);
+}
+.fx i {
+  position: absolute;
+  top: 50%;
+  height: 16px;
+  margin-top: -8px;
+  width: 50%;
+  transform: scaleX(var(--w));
+  animation: grow 700ms var(--out);
+}
+.fx .up {
+  left: 50%;
+  transform-origin: 0 50%;
+  background: var(--leak-ink);
+}
+.fx .down {
+  right: 50%;
+  transform-origin: 100% 50%;
+  background: var(--control-ink);
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.fn {
+  width: 7.5rem;
+  padding-left: var(--s4);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+.log table {
+  margin-top: var(--s4);
+  font-variant-numeric: tabular-nums;
+}
+.log thead th {
+  font-weight: 600;
+}
+.log td,
+.log thead th {
+  padding: var(--s2) var(--s4) var(--s2) 0;
+  border-bottom: 1px solid var(--clinker);
+  vertical-align: top;
+}
+.log td:nth-child(-n + 2) {
+  white-space: nowrap;
+}
+
+.foot {
+  background: var(--oxide-deep);
+  color: var(--pale);
+  padding-block: var(--s7) var(--s5);
+}
+.foot-cols {
+  display: grid;
+  grid-template-columns: 4fr 5fr 5fr;
+  gap: var(--s7);
+}
+.foot h2 {
+  font-size: var(--text-h3);
+  margin-bottom: var(--s3);
+}
+.foot section > * + p {
+  margin-top: var(--s3);
+}
+.foot a {
+  text-decoration: underline;
+}
+.foot li + li {
+  margin-top: var(--s2);
+}
+.foot-cols {
+  font-size: 1rem;
+}
+.foot-bar {
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--oxide);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --s8: 72px;
+    --s7: 44px;
+  }
+  .hero-head,
+  .question,
+  .finding,
+  .versus,
+  .which header,
+  .fleet header,
+  .method-grid,
+  .placebo,
+  .limits ul,
+  .unit-body,
+  .foot-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-head {
+    gap: var(--s4);
+  }
+  .fleet header,
+  .which header,
+  .question {
+    gap: var(--s5);
+  }
+  .versus .forest {
+    grid-row: auto;
+  }
+  .years {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .years figure {
+    max-width: 26rem;
+  }
+  .limits ul {
+    gap: var(--s4);
+  }
+}
+@media (max-width: 640px) {
+  .hero nav span {
+    gap: var(--s4);
+  }
+  .wall-controls {
+    justify-content: flex-start;
+  }
+  .out a {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s2) var(--s4);
+  }
+  .out .mini {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 20px;
+  }
+  .forest tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: var(--s3);
+  }
+  .forest th,
+  .method .forest th {
+    width: auto;
+    padding-block: 0;
+  }
+  .forest-plot {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 40px;
+  }
+  .forest-num {
+    width: auto;
+    text-align: right;
+  }
+  .forest-axis,
+  .method .forest-axis {
+    padding-inline: 0;
+  }
+  .log td:first-child {
+    white-space: normal;
+  }
+}
+
+/* movement between views */
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--out);
+}
+::view-transition-old(.nav-forward) {
+  animation: leave-left 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.nav-forward) {
+  animation: enter-right 420ms var(--out) both;
+}
+::view-transition-old(.nav-back) {
+  animation: leave-right 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.nav-back) {
+  animation: enter-left 420ms var(--out) both;
+}
+::view-transition-group(.strip) {
+  animation-duration: 560ms;
+  z-index: 5;
+}
+::view-transition-old(.strip),
+::view-transition-new(.strip) {
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
+}
+::view-transition-new(.row-in) {
+  animation: rise 320ms var(--out) both;
+}
+::view-transition-old(.row-out) {
+  animation: fade 140ms linear reverse both;
+}
+@keyframes leave-left {
+  to {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+@keyframes enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@keyframes leave-right {
+  to {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@keyframes enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+.wall-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  padding-top: var(--s1);
+}

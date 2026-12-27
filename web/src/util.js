@@ -48,7 +48,7 @@ export function decode(b64) {
   return a;
 }
 
-// Colours are declared once in page.css; canvases read them from there.
+// Colours are declared once in styles/; canvases read them from there.
 const HEAT_STOPS = [0, 30, 50, 65, 80, 100];
 let palette;
 export function getPalette() {

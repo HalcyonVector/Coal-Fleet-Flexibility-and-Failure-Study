@@ -1,0 +1,524 @@
+/* Hallmark · custom · idea: "a boiler opened up: red-oxide casing, a furnace wall of 500 tubes, then the cool ash it leaves" · vibe: "heat, steel, oxide paint, plain evidence" · posture: full palette · data: real */
+/* critique: the wall is the page's reason; every colour is a temperature or a material; charts carry intervals first */
+:root {
+  /* materials */
+  --oxide: oklch(35% 0.095 32);
+  --oxide-deep: oklch(27% 0.07 31);
+  --soot: oklch(19% 0.022 35);
+  --soot-2: oklch(25% 0.026 35);
+  --ash: oklch(89% 0.006 225);
+  --ash-2: oklch(83% 0.009 225);
+  --clinker: oklch(75% 0.016 225);
+  --ink: oklch(23% 0.025 35);
+  --ink-2: oklch(41% 0.022 35);
+  --pale: oklch(95% 0.012 65);
+  --pale-2: oklch(84% 0.022 55);
+  /* steel by temperature: the load scale */
+  --heat-0: oklch(27% 0.06 25);
+  --heat-1: oklch(38% 0.13 27);
+  --heat-2: oklch(50% 0.17 32);
+  --heat-3: oklch(64% 0.18 48);
+  --heat-4: oklch(79% 0.15 75);
+  --heat-5: oklch(94% 0.09 98);
+  /* cold states */
+  --off-economic: oklch(53% 0.062 238);
+  --off-planned: oklch(40% 0.02 238);
+  --off-forced: oklch(13% 0.012 35);
+  --wall-void: oklch(22% 0.03 33);
+  --wall-missing: oklch(30% 0.02 35);
+  --coal: oklch(27% 0.012 262);
+  --steam: oklch(98% 0.012 215);
+  /* chart roles on ash */
+  --leak-ink: oklch(47% 0.17 32);
+  --control-ink: oklch(47% 0.055 238);
+  --focus: oklch(68% 0.18 55);
+  /* outage bands on soot */
+  --band-tube: oklch(94% 0.03 215);
+  --band-mechanical: oklch(72% 0.17 55);
+  --band-electrical: oklch(56% 0.17 35);
+  --band-external: oklch(42% 0.12 28);
+  --band-planned: oklch(44% 0.025 238);
+  --band-economic: oklch(58% 0.062 238);
+
+  --font-display: 'Khand', 'Arial Narrow', sans-serif;
+  --font-body: 'Hind', system-ui, sans-serif;
+  --text-hero: clamp(3.4rem, 9.2vw, 8.75rem);
+  --text-h2: clamp(2.3rem, 4.6vw, 4.25rem);
+  --text-h3: 1.75rem;
+  --text-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-s: 0.9375rem;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 40px;
+  --s7: 64px;
+  --s8: 112px;
+  --edge: clamp(20px, 4.5vw, 72px);
+  --wide: 1520px;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  background: var(--ash);
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink);
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  color: inherit;
+}
+h2 {
+  font-size: var(--text-h2);
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+h3 {
+  font-size: var(--text-h3);
+  line-height: 1.1;
+}
+p,
+li,
+th,
+td,
+figcaption,
+caption,
+label,
+input {
+  font-family: var(--font-body);
+}
+p,
+li,
+th,
+td,
+figcaption,
+caption {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+figure {
+  margin: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  text-align: left;
+  font-weight: 400;
+}
+small {
+  font-size: var(--text-s);
+  display: block;
+}
+main {
+  outline: none;
+}
+main > section,
+.unit > header,
+.unit-body,
+.foot {
+  padding-inline: max(var(--edge), calc((100vw - var(--wide)) / 2));
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: var(--s3);
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--pale);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+.textlink {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: var(--s2) 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.textlink:active,
+a:active {
+  opacity: 0.75;
+}
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.textlink:hover {
+  text-decoration-thickness: 2px;
+}
+.note {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+  max-width: 68ch;
+}
+.load-note {
+  padding: var(--s3) var(--edge);
+  background: var(--soot);
+  color: var(--pale);
+}
+/* The built page opens on the fleet. A link to one unit stays hidden until that unit is drawn. */
+.elsewhere #root {
+  visibility: hidden;
+}
+
+/* Heights the drawings will have, held in the built page until each is measured and drawn. */
+.wall-frame > canvas {
+  height: 500px;
+}
+.pile canvas {
+  height: 480px;
+}
+.seam canvas {
+  height: 120px;
+}
+.hazard .chart-space {
+  height: 440px;
+}
+.trend .chart-space {
+  height: 230px;
+}
+.placebo svg {
+  max-width: 100%;
+}
+@media (max-width: 703px) {
+  .pile canvas {
+    height: 440px;
+  }
+}
+@media (max-width: 639px) {
+  .wall-frame > canvas {
+    height: 360px;
+  }
+  .seam canvas {
+    height: 74px;
+  }
+}
+@media (max-width: 615px) {
+  .hazard .chart-space {
+    height: 320px;
+  }
+}
+
+/* hero: the painted casing, then the wall */
+.hero {
+  background: var(--oxide);
+  color: var(--pale);
+  padding-top: var(--s4);
+}
+.hero nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+.hero nav b {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.hero nav span {
+  display: flex;
+  gap: var(--s5);
+}
+.hero nav a {
+  text-decoration: none;
+  padding-block: var(--s2);
+}
+.hero nav a:hover {
+  text-decoration: underline;
+}
+.hero-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  gap: var(--s6);
+  align-items: end;
+  padding-block: clamp(20px, 3.2vw, 44px) var(--s5);
+}
+.hero h1 {
+  font-size: var(--text-hero);
+  line-height: 0.86;
+  max-width: 9.2em;
+  letter-spacing: -0.012em;
+}
+.hero-head p {
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  padding-bottom: 0.4em;
+}
+.wall {
+  margin-inline: calc(-1 * max(var(--edge), calc((100vw - var(--wide)) / 2)));
+  background: var(--wall-void);
+  padding-bottom: var(--s6);
+}
+.wall-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--edge);
+  background: var(--oxide-deep);
+}
+.wall-frame {
+  position: relative;
+}
+.wall canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.wall canvas:focus-visible,
+.cal canvas:focus-visible {
+  outline-offset: -3px;
+}
+.radiance {
+  position: absolute;
+  inset: auto 0 100%;
+  pointer-events: none;
+}
+.radiance canvas,
+.seam canvas {
+  display: block;
+  width: 100%;
+}
+.wall .radiance canvas {
+  cursor: auto;
+}
+.hero nav,
+.hero-head {
+  position: relative;
+  z-index: 1;
+}
+.seam {
+  background: var(--ash-2);
+  overflow: clip;
+}
+.seam.flip {
+  background: var(--ash);
+  transform: scaleY(-1);
+}
+.pile {
+  margin-top: calc(-1 * var(--s5));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--s5);
+  align-items: baseline;
+}
+.pile > div {
+  grid-column: 1 / -1;
+}
+.pile canvas {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.pile-read {
+  min-height: 3.2em;
+  padding-top: var(--s3);
+}
+.trend-head {
+  margin: var(--s7) 0 var(--s2);
+}
+.wall-year {
+  position: absolute;
+  left: var(--s2);
+  padding: 0 var(--s2);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  background: var(--soot);
+  color: var(--pale);
+  transform: translateY(50%);
+  pointer-events: none;
+}
+.wall-clock {
+  position: absolute;
+  left: var(--edge);
+  top: var(--s4);
+  right: var(--edge);
+  pointer-events: none;
+}
+.wall-clock b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1;
+}
+.wall-clock span {
+  font-variant-numeric: tabular-nums;
+}
+.wall-ends,
+.wall-note,
+.wall figcaption,
+.wall-play {
+  padding-inline: var(--edge);
+}
+.wall-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-s);
+  color: var(--pale-2);
+  padding-block: var(--s2);
+}
+.wall-play {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  padding-block: var(--s2);
+}
+.wall-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s5);
+}
+.fire-switch {
+  color: var(--pale-2);
+  flex: none;
+}
+.wall-read {
+  min-height: 3.2em;
+  padding-top: var(--s2);
+  max-width: 110ch;
+}
+.wall figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+  justify-content: space-between;
+  font-size: var(--text-s);
+  color: var(--pale-2);
+}
+.touch-only {
+  display: none;
+}
+@media (pointer: coarse) {
+  .touch-only {
+    display: inline;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  font-size: var(--text-s);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.legend-heat i {
+  width: 120px;
+  height: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--heat-0),
+    var(--heat-1) 30%,
+    var(--heat-2) 50%,
+    var(--heat-3) 65%,
+    var(--heat-4) 80%,
+    var(--heat-5)
+  );
+}
+.sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-right: 8px;
+}
+.legend .sw {
+  margin: 0;
+}
+.sw.economic {
+  background: var(--off-economic);
+}
+.sw.planned {
+  background: var(--off-planned);
+  box-shadow: 0 0 0 1px var(--off-economic);
+}
+.sw.forced {
+  background: var(--off-forced);
+  box-shadow: 0 0 0 1px var(--ink-2);
+}
+.sw.leak {
+  background: var(--steam);
+  height: 4px;
+  box-shadow: 0 0 0 1px var(--ink-2);
+  vertical-align: middle;
+}
+.sw.tubekey {
+  background: var(--leak-ink);
+  height: 4px;
+  vertical-align: middle;
+}
+.sw.controlkey {
+  background: var(--control-ink);
+  height: 4px;
+  vertical-align: middle;
+  margin-left: var(--s4);
+}
