@@ -3,6 +3,7 @@
 Also writes data/parse_status.csv, one line per file. A file that fails to parse is
 listed there with its error; it is never silently dropped. Reruns parse only new files.
 """
+
 import datetime as dt
 import re
 import sys
@@ -48,7 +49,9 @@ def main():
         if dest.exists():
             prev = pd.read_parquet(dest)
             # Keep every day not parsed just now, including days whose raw file is no longer here.
-            frames.insert(0, prev[~prev.date.dt.strftime("%Y-%m-%d").isin({s["date"] for _, s in out if s["status"] != "failed"})])
+            frames.insert(
+                0, prev[~prev.date.dt.strftime("%Y-%m-%d").isin({s["date"] for _, s in out if s["status"] != "failed"})]
+            )
         pd.concat(frames, ignore_index=True).sort_values("date", kind="stable").to_parquet(dest, index=False)
         statuses.append(pd.DataFrame([s for _, s in out]))
         print(f"{dt.datetime.now():%H:%M:%S} {folder.name}: {len(files)} files", flush=True)

@@ -3,6 +3,7 @@
 Daily failures are rare, so a Poisson model on unit-days with a log online-time offset
 is a piecewise-exponential survival model: exp(beta) is a rate (hazard) ratio.
 """
+
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
@@ -35,7 +36,7 @@ def fit(df, y, x, fe=("unit_id", "ym"), exposure="online", cluster="station", co
     off = np.log(np.maximum(d[exposure].to_numpy(float), 1 / 48))
     p = len(names)
     b = np.zeros(Z.shape[1])
-    b[p:p + fcodes[0].max() + 1] = np.log(Y.sum() / np.exp(off).sum())
+    b[p : p + fcodes[0].max() + 1] = np.log(Y.sum() / np.exp(off).sum())
     dev = np.inf
     for _ in range(60):
         eta = Z @ b
@@ -59,11 +60,24 @@ def fit(df, y, x, fe=("unit_id", "ym"), exposure="online", cluster="station", co
     V = V / np.outer(sd_x, sd_x)
     beta = b[:p] / sd_x
     se = np.sqrt(np.diag(V))
-    t = pd.DataFrame({"term": names, "beta": beta, "se": se, "rr": np.exp(beta),
-                      "lo": np.exp(beta - 1.96 * se), "hi": np.exp(beta + 1.96 * se),
-                      "p": 2 * norm.sf(np.abs(beta / se))}).set_index("term")
-    info = {"events": int(Y.sum()), "unit_days": float(d[exposure].sum()), "clusters": int(G),
-            "units": int(fcodes[0].max() + 1), "V": pd.DataFrame(V, names, names)}
+    t = pd.DataFrame(
+        {
+            "term": names,
+            "beta": beta,
+            "se": se,
+            "rr": np.exp(beta),
+            "lo": np.exp(beta - 1.96 * se),
+            "hi": np.exp(beta + 1.96 * se),
+            "p": 2 * norm.sf(np.abs(beta / se)),
+        }
+    ).set_index("term")
+    info = {
+        "events": int(Y.sum()),
+        "unit_days": float(d[exposure].sum()),
+        "clusters": int(G),
+        "units": int(fcodes[0].max() + 1),
+        "V": pd.DataFrame(V, names, names),
+    }
     return t, info
 
 

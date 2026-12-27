@@ -8,6 +8,7 @@ PDF and XLS; the XLS carries the same table with real cell boundaries, so we use
     python collector/sweep.py --reports 2            # resumable backfill
     python collector/sweep.py --reports 2 15 --from 2026-12-01
 """
+
 import argparse
 import csv
 import datetime as dt
@@ -52,19 +53,28 @@ def fetch(session, report, day):
 def downloaded():
     """(day, report) pairs that coverage.csv records as fetched, wherever the raw file is now."""
     with COVERAGE.open(newline="") as fh:
-        return {(dt.date.fromisoformat(r["date"]), int(r["report"])) for r in csv.DictReader(fh) if r["status"] == "200"}
+        return {
+            (dt.date.fromisoformat(r["date"]), int(r["report"])) for r in csv.DictReader(fh) if r["status"] == "200"
+        }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--reports", type=int, nargs="+", default=[2, 15])
     ap.add_argument("--from", dest="start", type=dt.date.fromisoformat, default=FIRST)
-    ap.add_argument("--to", dest="end", type=dt.date.fromisoformat,
-                    default=dt.date.today() - dt.timedelta(days=1))
-    ap.add_argument("--missing", type=int, metavar="DAYS",
-                    help="only days in the last DAYS that coverage.csv does not list as downloaded")
-    ap.add_argument("--check-fresh", type=int, metavar="DAYS",
-                    help="download nothing; exit with an error if the newest report is older than DAYS")
+    ap.add_argument("--to", dest="end", type=dt.date.fromisoformat, default=dt.date.today() - dt.timedelta(days=1))
+    ap.add_argument(
+        "--missing",
+        type=int,
+        metavar="DAYS",
+        help="only days in the last DAYS that coverage.csv does not list as downloaded",
+    )
+    ap.add_argument(
+        "--check-fresh",
+        type=int,
+        metavar="DAYS",
+        help="download nothing; exit with an error if the newest report is older than DAYS",
+    )
     a = ap.parse_args()
     if a.check_fresh is not None:
         newest = max(day for day, report in downloaded() if report == 2)
@@ -95,8 +105,7 @@ def main():
                     tmp = p.with_suffix(".tmp")
                     tmp.write_bytes(gzip.compress(body, 6, mtime=0))
                     tmp.replace(p)
-                log.writerow([day, report, status, len(body),
-                              hashlib.sha256(body).hexdigest() if body else ""])
+                log.writerow([day, report, status, len(body), hashlib.sha256(body).hexdigest() if body else ""])
                 fh.flush()
                 if i % 100 == 0:
                     print(f"  dgr{report} {i}/{len(todo)} {day}", flush=True)

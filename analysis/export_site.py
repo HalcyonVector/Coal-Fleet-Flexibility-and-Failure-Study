@@ -1,4 +1,5 @@
 """Write everything the website reads into web/public/data/. The site computes nothing itself."""
+
 import base64
 import json
 import sys
@@ -13,8 +14,16 @@ OUT = ROOT / "web/public/data"
 CLASSES = ["tube", "mechanical", "electrical", "external", "economic", "planned", "admin"]
 # Byte codes in the wall and unit strips. 0-120 is load factor in percent.
 NOT_RUN, MISSING = 255, 254
-OFF = {"economic": 200, "planned": 201, "tube": 202, "mechanical": 203, "electrical": 204, "external": 205,
-       "admin": 206, "unknown": 203}
+OFF = {
+    "economic": 200,
+    "planned": 201,
+    "tube": 202,
+    "mechanical": 203,
+    "electrical": 204,
+    "external": 205,
+    "admin": 206,
+    "unknown": 203,
+}
 
 
 def b64(a):
@@ -44,7 +53,7 @@ def strips(p, spells, first, last):
         for r in sp.get(uid, spells.iloc[:0]).itertuples():
             lo = max((r.start.normalize() - first).days, 0)
             hi = min((r.end.normalize() - first).days if pd.notna(r.end) else n - 1, n - 1)
-            why[lo:hi + 1] = OFF[r.cls]
+            why[lo : hi + 1] = OFF[r.cls]
         off = (code == OFF["unknown"]) & (why[i] > 0)
         code[off] = why[i][off]
         code[~started] = NOT_RUN
@@ -56,7 +65,7 @@ def strips(p, spells, first, last):
 def weekly(a):
     """Weekly wall cell: mean load over days generating if at least 4 did, else the commonest reason off."""
     w = len(a) // 7
-    d = a[len(a) - 7 * w:].reshape(w, 7)
+    d = a[len(a) - 7 * w :].reshape(w, 7)
     ran = d <= 120
     k = ran.sum(1)
     mean = np.where(k > 0, (d * ran).sum(1) / np.maximum(k, 1), 0)
@@ -104,24 +113,56 @@ def main():
         r = off_now(u)
         k = risk_days.loc[u] if u in risk_days.index else None
         load = wk[u][wk[u] <= 120]
-        units.append({"id": u, "s": m.station, "u": int(m.unit), "mw": round(float(m.capacity_mw)),
-                      "y": None if pd.isna(m.commissioned) else int(m.commissioned.year), "st": m.state.title(),
-                      "rg": m.region.title(), "sec": m.sector.split()[0].title().replace("Pvt", "Private"),
-                      "sc": int(m.supercritical), "lf": round(float(load.mean())) if len(load) else None,
-                      "lk": int(k.leaks) if k is not None else 0, "on": round(float(k.online)) if k is not None else 0,
-                      "now": None if r is None else r.cls, "gone": int(ran.loc[u, "max"] < last - pd.Timedelta("400D")),
-                      "risk": risk["units"].get(u, {}).get("risk")})
+        units.append(
+            {
+                "id": u,
+                "s": m.station,
+                "u": int(m.unit),
+                "mw": round(float(m.capacity_mw)),
+                "y": None if pd.isna(m.commissioned) else int(m.commissioned.year),
+                "st": m.state.title(),
+                "rg": m.region.title(),
+                "sec": m.sector.split()[0].title().replace("Pvt", "Private"),
+                "sc": int(m.supercritical),
+                "lf": round(float(load.mean())) if len(load) else None,
+                "lk": int(k.leaks) if k is not None else 0,
+                "on": round(float(k.online)) if k is not None else 0,
+                "now": None if r is None else r.cls,
+                "gone": int(ran.loc[u, "max"] < last - pd.Timedelta("400D")),
+                "risk": risk["units"].get(u, {}).get("risk"),
+            }
+        )
         if r is not None and r.cls != "admin":
-            out_now.append({"id": u, "cls": r.cls, "reason": r.reason, "start": r.start.isoformat(timespec="minutes"),
-                            "days": round((end_of_day - r.start).total_seconds() / 86400, 1)})
+            out_now.append(
+                {
+                    "id": u,
+                    "cls": r.cls,
+                    "reason": r.reason,
+                    "start": r.start.isoformat(timespec="minutes"),
+                    "days": round((end_of_day - r.start).total_seconds() / 86400, 1),
+                }
+            )
         sp = spells[(spells.unit_id == u) & (spells.cls != "admin")]
-        dump(f"units/{u}.json", {
-            "id": u, "from": str(first.date()), "strip": b64(s[u]),
-            "commissioned": None if pd.isna(m.commissioned) else str(m.commissioned.date()),
-            "spells": [[x.start.isoformat(timespec="minutes"),
-                        x.end.isoformat(timespec="minutes") if pd.notna(x.end) else None, x.cls, x.reason]
-                       for x in sp.itertuples() if pd.isna(x.end) or x.end >= first],
-            "risk": risk["units"].get(u)})
+        dump(
+            f"units/{u}.json",
+            {
+                "id": u,
+                "from": str(first.date()),
+                "strip": b64(s[u]),
+                "commissioned": None if pd.isna(m.commissioned) else str(m.commissioned.date()),
+                "spells": [
+                    [
+                        x.start.isoformat(timespec="minutes"),
+                        x.end.isoformat(timespec="minutes") if pd.notna(x.end) else None,
+                        x.cls,
+                        x.reason,
+                    ]
+                    for x in sp.itertuples()
+                    if pd.isna(x.end) or x.end >= first
+                ],
+                "risk": risk["units"].get(u),
+            },
+        )
     index = {u: i for i, u in enumerate(ids)}
     lk = spells[(spells.cls == "tube") & spells.unit_id.isin(ids) & (spells.start >= w0)]
     wall = b"".join(wk[u].tobytes() for u in ids)
@@ -143,11 +184,17 @@ def main():
     study = r[r.date <= res["through"]]  # the yearly comparison stays with the study period
     psp = pd.read_csv(ROOT / "data/external/psp_daily.csv", parse_dates=["date"])
     solar = psp.groupby(psp.date.dt.year).solar_gen_total_mu.mean()
-    yearly = [{"y": int(y), "on": round(float(g.online.sum())),
-               **{c: round(1000 * float(g[f"n_{c}"].sum() / g.online.sum()), 2) for c in CLASSES[:5]},
-               "low": round(100 * float(g.low.sum() / (g.online == 1).sum()), 1),
-               "starts": int((g.since_rsd == 0).sum()), "solar": round(float(solar.get(y, np.nan)), 0)}
-              for y, g in study.groupby("yr")]
+    yearly = [
+        {
+            "y": int(y),
+            "on": round(float(g.online.sum())),
+            **{c: round(1000 * float(g[f"n_{c}"].sum() / g.online.sum()), 2) for c in CLASSES[:5]},
+            "low": round(100 * float(g.low.sum() / (g.online == 1).sum()), 1),
+            "starts": int((g.since_rsd == 0).sum()),
+            "solar": round(float(solar.get(y, np.nan)), 0),
+        }
+        for y, g in study.groupby("yr")
+    ]
     tube = spells[(spells.cls == "tube") & spells.start.between(first, end_of_day)]
     kinds = {"Water wall": "WATER", "Economiser": "ECONOM", "Reheater": "REHEAT", "Superheater": "SUPER"}
     part = {k: int(tube.reason.str.contains(v).sum()) for k, v in kinds.items()}
@@ -156,22 +203,46 @@ def main():
     cov["yr"] = cov.date.str[:4]
     parse = pd.read_csv(ROOT / "data/parse_status.csv")
     forced = spells[spells.cls.isin(CLASSES[:4]) & spells.start.between(first, end_of_day)]
-    dump("site.json", {
-        "from": str(first.date()), "to": str(last.date()), "week0": str(w0.date()), "weeks": nw, "units": units,
-        "leaks": [[index[x.unit_id], (x.start - w0).days // 7] for x in lk.itertuples()],
-        "today": {"out": sorted(out_now, key=lambda o: o["days"]), "fleet_gw": round(float(
-            cap.reindex([u for u in ids if u in today.index]).sum()) / 1000, 1),
-            "units": int(sum(u in today.index for u in ids)), "trend": trend},
-        "yearly": yearly, "tube_part": part,
-        "tube_hours": round(float(tube.hours.median()), 1),
-        "counts": {"spells": len(spells), "forced": len(forced), "tube": len(tube),
-                   "rsd": int((spells.cls.eq("economic") & spells.start.between(first, end_of_day)).sum()),
-                   "unit_days": int(len(p[p.unit_id.isin(ids)])), "at_risk_days": int(r.online.sum())},
-        "coverage": {"days": int((last - first).days + 1), "ok": int((cov.status.astype(str) == "200").sum()),
-                     "by_year": {y: [int((g.status.astype(str) == "200").sum()), len(g)] for y, g in cov.groupby("yr")},
-                     "parsed": int((parse.status != "failed").sum()), "failed": int((parse.status == "failed").sum()),
-                     "checks": int((parse.status == "check").sum())},
-        "results": res, "explore": json.loads((ROOT / "data/explore.json").read_text()), "risk": {k: v for k, v in ev.items()}, "typical_risk": risk["typical"]})
+    dump(
+        "site.json",
+        {
+            "from": str(first.date()),
+            "to": str(last.date()),
+            "week0": str(w0.date()),
+            "weeks": nw,
+            "units": units,
+            "leaks": [[index[x.unit_id], (x.start - w0).days // 7] for x in lk.itertuples()],
+            "today": {
+                "out": sorted(out_now, key=lambda o: o["days"]),
+                "fleet_gw": round(float(cap.reindex([u for u in ids if u in today.index]).sum()) / 1000, 1),
+                "units": int(sum(u in today.index for u in ids)),
+                "trend": trend,
+            },
+            "yearly": yearly,
+            "tube_part": part,
+            "tube_hours": round(float(tube.hours.median()), 1),
+            "counts": {
+                "spells": len(spells),
+                "forced": len(forced),
+                "tube": len(tube),
+                "rsd": int((spells.cls.eq("economic") & spells.start.between(first, end_of_day)).sum()),
+                "unit_days": int(len(p[p.unit_id.isin(ids)])),
+                "at_risk_days": int(r.online.sum()),
+            },
+            "coverage": {
+                "days": int((last - first).days + 1),
+                "ok": int((cov.status.astype(str) == "200").sum()),
+                "by_year": {y: [int((g.status.astype(str) == "200").sum()), len(g)] for y, g in cov.groupby("yr")},
+                "parsed": int((parse.status != "failed").sum()),
+                "failed": int((parse.status == "failed").sum()),
+                "checks": int((parse.status == "check").sum()),
+            },
+            "results": res,
+            "explore": json.loads((ROOT / "data/explore.json").read_text()),
+            "risk": {k: v for k, v in ev.items()},
+            "typical_risk": risk["typical"],
+        },
+    )
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
     print(f"{len(ids)} units, {nw} weeks, {len(lk)} leaks, {size / 1e6:.1f} MB")
 

@@ -5,6 +5,7 @@ The expected rows come from CEA's PDF of the same report, read with a different 
 
     python tests/make_golden.py
 """
+
 import datetime as dt
 import re
 import shutil
@@ -24,8 +25,12 @@ from collector.sweep import raw_path  # noqa: E402
 GOLD = Path(__file__).resolve().parent / "golden"
 PDF = ROOT / "data/raw/pdf"
 URL = "https://npp.gov.in/public-reports/cea/daily/dgr/{d:%d-%m-%Y}/dgr2-{d:%Y-%m-%d}.pdf"
-DAYS = [dt.date(y, m, 10 + (y * 3 + m) % 15) for y in range(2019, 2027) for m in (2, 5, 8, 11)][1:] + [dt.date(2019, 10, 30)]
-ROW = re.compile(r"^Unit (\d+)\s+(?:([PSL*])\s+)?([\d.]+) ([\d.]+) ([\d.]+) [\d.]+ [\d.]+ ([\d.]+)(?: (\d\d/\d\d/\d{4} \d\d:\d\d))?")
+DAYS = [dt.date(y, m, 10 + (y * 3 + m) % 15) for y in range(2019, 2027) for m in (2, 5, 8, 11)][1:] + [
+    dt.date(2019, 10, 30)
+]
+ROW = re.compile(
+    r"^Unit (\d+)\s+(?:([PSL*])\s+)?([\d.]+) ([\d.]+) ([\d.]+) [\d.]+ [\d.]+ ([\d.]+)(?: (\d\d/\d\d/\d{4} \d\d:\d\d))?"
+)
 
 
 def read_pdf(day):
@@ -54,7 +59,8 @@ def main():
     with ProcessPoolExecutor(max_workers=6) as pool:
         rows = [r for part in pool.map(read_pdf, days) for r in part]
     pd.DataFrame(rows, columns=["date", "unit", "code", "capacity_mw", "actual_mu", "outage_start"]).to_csv(
-        GOLD / "from_pdf.csv", index=False)
+        GOLD / "from_pdf.csv", index=False
+    )
     print(len(days), "days,", len(rows), "unit rows")
 
 

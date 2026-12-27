@@ -4,6 +4,7 @@ Joins CEA's daily-report names to CEA's CO2 baseline database through the review
 crosswalk panel/station_map.csv. Version 22 (2025) is used first; version 15 (2019)
 fills in units that have since retired.
 """
+
 import glob
 import sys
 from pathlib import Path
@@ -41,9 +42,18 @@ def build(units: pd.DataFrame) -> pd.DataFrame:
     m = pd.read_csv(ROOT / "panel/station_map.csv")
     m["cdb_name"] = m["cdb_name"].astype(str).str.strip()
     t = units[(units.fuel == "THERMAL") & (units.capacity_mw >= MIN_MW)]
-    u = t.groupby(["station", "unit"]).agg(cap=("capacity_mw", "max"), first=("date", "min"),
-                                           last=("date", "max"), state=("state", "last"),
-                                           sector=("sector", "last"), region=("region", "last")).reset_index()
+    u = (
+        t.groupby(["station", "unit"])
+        .agg(
+            cap=("capacity_mw", "max"),
+            first=("date", "min"),
+            last=("date", "max"),
+            state=("state", "last"),
+            sector=("sector", "last"),
+            region=("region", "last"),
+        )
+        .reset_index()
+    )
     unknown = sorted(set(u.station) - set(m.dgr_name))
     if unknown:
         raise SystemExit(f"stations missing from station_map.csv: {unknown}")
@@ -54,20 +64,34 @@ def build(units: pd.DataFrame) -> pd.DataFrame:
     j["cap_mismatch"] = (j.cap - j.cap_c).abs() > 0.1 * j.cap
     j = j.sort_values("last")
     j["state"] = j.state.str.strip(". ")
-    out = j.groupby(["station", "unit"]).agg(
-        capacity_mw=("cap", "last"), commissioned=("comm", "first"), fuel=("fuel1", "first"),
-        owner=("system", "last"), state=("state", "last"), region=("region", "last"), sector=("sector", "last"),
-        first_listed=("first", "min"), last_listed=("last", "max"), cap_mismatch=("cap_mismatch", "max")).reset_index()
+    out = (
+        j.groupby(["station", "unit"])
+        .agg(
+            capacity_mw=("cap", "last"),
+            commissioned=("comm", "first"),
+            fuel=("fuel1", "first"),
+            owner=("system", "last"),
+            state=("state", "last"),
+            region=("region", "last"),
+            sector=("sector", "last"),
+            first_listed=("first", "min"),
+            last_listed=("last", "max"),
+            cap_mismatch=("cap_mismatch", "max"),
+        )
+        .reset_index()
+    )
     # All Indian 660, 685, 700 and 800 MW sets are supercritical; 600 MW and below are subcritical.
     out["supercritical"] = out.capacity_mw >= 660
-    out["unit_id"] = (out.station.str.lower().str.replace(r"[^a-z0-9]+", "-", regex=True).str.strip("-")
-                      + "-" + out.unit.astype(str))
+    out["unit_id"] = (
+        out.station.str.lower().str.replace(r"[^a-z0-9]+", "-", regex=True).str.strip("-") + "-" + out.unit.astype(str)
+    )
     return out
 
 
 def load_units():
-    return pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(ROOT / "data/units_*.parquet")))],
-                     ignore_index=True)
+    return pd.concat(
+        [pd.read_parquet(f) for f in sorted(glob.glob(str(ROOT / "data/units_*.parquet")))], ignore_index=True
+    )
 
 
 if __name__ == "__main__":

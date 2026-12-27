@@ -7,8 +7,14 @@ from analysis.hazard import bh, fit
 
 def sample(beta=0.5, n=40000, seed=1):
     r = np.random.default_rng(seed)
-    d = pd.DataFrame({"unit_id": r.integers(0, 30, n), "ym": r.integers(0, 12, n), "x": r.integers(0, 2, n),
-                      "online": r.uniform(0.3, 1, n)})
+    d = pd.DataFrame(
+        {
+            "unit_id": r.integers(0, 30, n),
+            "ym": r.integers(0, 12, n),
+            "x": r.integers(0, 2, n),
+            "online": r.uniform(0.3, 1, n),
+        }
+    )
     d["station"] = d.unit_id // 2
     u, m = r.normal(0, 0.5, 30), r.normal(0, 0.2, 12)
     d["y"] = r.poisson(d.online * np.exp(-3 + beta * d.x + u[d.unit_id] + m[d.ym]))
@@ -21,7 +27,8 @@ def test_matches_statsmodels_with_dummies():
     X = pd.get_dummies(d[["unit_id", "ym"]].astype(str), drop_first=True, dtype=float)
     X = sm.add_constant(pd.concat([d[["x"]].astype(float), X], axis=1))
     ref = sm.GLM(d.y, X, family=sm.families.Poisson(), offset=np.log(d.online)).fit(
-        cov_type="cluster", cov_kwds={"groups": d.station, "use_correction": False})
+        cov_type="cluster", cov_kwds={"groups": d.station, "use_correction": False}
+    )
     assert abs(t.loc["x", "beta"] - ref.params["x"]) < 1e-5
     G = info["clusters"]
     assert abs(t.loc["x", "se"] - ref.bse["x"] * np.sqrt(G / (G - 1))) < 1e-4

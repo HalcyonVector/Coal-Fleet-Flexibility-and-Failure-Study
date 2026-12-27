@@ -6,6 +6,7 @@ days before the day at risk, and repeats it for failures that load swings should
 
     python analysis/explore.py      # writes data/explore.json
 """
+
 import json
 
 import pandas as pd

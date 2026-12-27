@@ -1,4 +1,5 @@
 """The XLS parser against rows read independently from CEA's PDFs (see make_golden.py)."""
+
 from pathlib import Path
 
 import pandas as pd

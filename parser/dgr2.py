@@ -3,6 +3,7 @@
 Columns are located by header text, because CEA has inserted blank columns over the
 years. State, sector, fuel type and station come from the header rows above each unit.
 """
+
 import gzip
 import io
 import re
@@ -33,9 +34,14 @@ def _num(v):
 def _columns(sheet):
     want = {
         "label": r"^POWER STATION",
-        "cap": r"^MONITORED", "prog": r"^TODAY'S PROG", "actual": r"^TODAY'S ACTUAL",
-        "stock": r"^COAL STOCK", "cap_out": r"^CAP\. UNDER", "start": r"^OUTAGE DATE",
-        "expected": r"^EXPECTED DATE", "reason": r"^REMARKS",
+        "cap": r"^MONITORED",
+        "prog": r"^TODAY'S PROG",
+        "actual": r"^TODAY'S ACTUAL",
+        "stock": r"^COAL STOCK",
+        "cap_out": r"^CAP\. UNDER",
+        "start": r"^OUTAGE DATE",
+        "expected": r"^EXPECTED DATE",
+        "reason": r"^REMARKS",
     }
     cols, last = {}, 0
     for i in range(min(12, sheet.nrows)):
@@ -80,17 +86,22 @@ def parse_bytes(body: bytes, day):
         if up == "UNIT":
             number = next((n for n in (_num(v) for v in left) if n is not None), None)
             code = next((CODES[v] for v in left if v in CODES), "")
-            units.append({
-                "date": day, **ctx, "unit": int(number) if number is not None else None,
-                "code": code, "capacity_mw": cap,
-                "prog_mu": _num(sheet.cell_value(i, c["prog"])),
-                "actual_mu": _num(sheet.cell_value(i, c["actual"])),
-                "cap_out_mw": _num(sheet.cell_value(i, c["cap_out"])),
-                "outage_start": _when(sheet.cell(i, c["start"]), book),
-                "expected_or_sync": _when(sheet.cell(i, c["expected"]), book),
-                "reason": _text(sheet.cell_value(i, c["reason"])).upper(),
-                "stock_days": stations[-1]["stock_days"] if stations else None,
-            })
+            units.append(
+                {
+                    "date": day,
+                    **ctx,
+                    "unit": int(number) if number is not None else None,
+                    "code": code,
+                    "capacity_mw": cap,
+                    "prog_mu": _num(sheet.cell_value(i, c["prog"])),
+                    "actual_mu": _num(sheet.cell_value(i, c["actual"])),
+                    "cap_out_mw": _num(sheet.cell_value(i, c["cap_out"])),
+                    "outage_start": _when(sheet.cell(i, c["start"]), book),
+                    "expected_or_sync": _when(sheet.cell(i, c["expected"]), book),
+                    "reason": _text(sheet.cell_value(i, c["reason"])).upper(),
+                    "stock_days": stations[-1]["stock_days"] if stations else None,
+                }
+            )
         elif up.startswith("SECTOR"):
             ctx["sector"] = next((v for v in left if v), None)
         elif up.startswith("TYPE"):
@@ -104,11 +115,15 @@ def parse_bytes(body: bytes, day):
                 ctx["state"] = up.strip(". ")
         else:
             ctx["station"] = up
-            stations.append({
-                "date": day, **ctx, "capacity_mw": cap,
-                "actual_mu": _num(sheet.cell_value(i, c["actual"])),
-                "stock_days": _num(sheet.cell_value(i, c["stock"])),
-            })
+            stations.append(
+                {
+                    "date": day,
+                    **ctx,
+                    "capacity_mw": cap,
+                    "actual_mu": _num(sheet.cell_value(i, c["actual"])),
+                    "stock_days": _num(sheet.cell_value(i, c["stock"])),
+                }
+            )
     return _merge_repeats(pd.DataFrame(units)), pd.DataFrame(stations)
 
 
@@ -137,5 +152,9 @@ def check(units: pd.DataFrame, stations: pd.DataFrame) -> dict:
     j = stations.merge(s, left_on=key, right_index=True)
     gap = (j["actual_mu"] - j["unit_sum"]).abs()
     bad = j[(gap > 0.021) & (gap > TOLERANCE * j["actual_mu"].abs())]
-    return {"n_units": len(units), "n_stations": len(j), "n_bad_stations": len(bad),
-            "bad_stations": "; ".join(bad["station"].head(5))}
+    return {
+        "n_units": len(units),
+        "n_stations": len(j),
+        "n_bad_stations": len(bad),
+        "bad_stations": "; ".join(bad["station"].head(5)),
+    }

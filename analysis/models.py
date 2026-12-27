@@ -1,7 +1,8 @@
 """Run the pre-registered models M1 to M5 and the fixed robustness list.
 
-    python analysis/models.py      # writes data/results.json
+python analysis/models.py      # writes data/results.json
 """
+
 import json
 import sys
 from pathlib import Path
@@ -23,7 +24,7 @@ def load():
     p["ym"] = p.date.dt.year * 100 + p.date.dt.month
     p["post_rsd"] = (p.since_rsd <= 30).astype(int)
     p["post_other"] = (p.since_other <= 30).astype(int)
-    p["post_rsd_short"] = ((p.since_rsd_short <= 30)).astype(int)
+    p["post_rsd_short"] = (p.since_rsd_short <= 30).astype(int)
     p["post_rsd_long"] = ((p.since_rsd_long <= 30) & (p.since_rsd_short > 30)).astype(int)
     p["n_forced"] = p[["n_tube", "n_mechanical", "n_electrical"]].sum(axis=1)
     p["old"] = (p.age >= 25).astype(int)
@@ -56,12 +57,17 @@ def m1(p):
     t, info = fit(p, "n_tube", ["post_rsd", "post_other"])
     r = row(t, "post_rsd")
     raw = p.groupby("post_rsd")[["n_tube", "online"]].sum()
-    return {"primary": r, "post_other": row(t, "post_other"),
-            "events": info["events"], "units": info["units"], "stations": info["clusters"],
-            "unit_days": round(info["unit_days"]),
-            "raw_rate_per_1000": {str(k): round(1000 * v.n_tube / v.online, 3) for k, v in raw.iterrows()},
-            "events_in_window": int(p.loc[p.post_rsd == 1, "n_tube"].sum()),
-            "min_detectable_rr": round(float(np.exp(2.802 * r["se"])), 3)}
+    return {
+        "primary": r,
+        "post_other": row(t, "post_other"),
+        "events": info["events"],
+        "units": info["units"],
+        "stations": info["clusters"],
+        "unit_days": round(info["unit_days"]),
+        "raw_rate_per_1000": {str(k): round(1000 * v.n_tube / v.online, 3) for k, v in raw.iterrows()},
+        "events_in_window": int(p.loc[p.post_rsd == 1, "n_tube"].sum()),
+        "min_detectable_rr": round(float(np.exp(2.802 * r["se"])), 3),
+    }
 
 
 def placebo(p, draws=60, seed=7):
@@ -95,8 +101,11 @@ def m2(p):
     x = ["starts_30d", "low10", "swing", "other_starts_30d"]
     t, info = fit(d, "n_tube", x, collapse=False)
     diff, se, pv = contrast(t, info, {"starts_30d": 1, "low10": -1})
-    res = {"terms": {k: row(t, k) for k in x}, "events": info["events"],
-           "start_minus_10_low_days": {"log_rr": round(diff, 4), "se": round(se, 4), "p": round(pv, 4)}}
+    res = {
+        "terms": {k: row(t, k) for k in x},
+        "events": info["events"],
+        "start_minus_10_low_days": {"log_rr": round(diff, 4), "se": round(se, 4), "p": round(pv, 4)},
+    }
     gap = np.minimum(d.since_rsd, d.since_other)
     d["gap"] = pd.cut(gap, [-1, 2, 7, 14, 30, 60, 120, 1e5], labels=False)
     g = pd.get_dummies(d.gap, prefix="g", dtype=int).iloc[:, 1:]
@@ -112,9 +121,17 @@ def split(p, by, label):
     d["o1"], d["o0"] = d.post_other * d[by], d.post_other * (1 - d[by])
     t, info = fit(d, "n_tube", ["x1", "x0", "o1", "o0", by] if by == "old" else ["x1", "x0", "o1", "o0"])
     e, se, pv = contrast(t, info, {"x1": 1, "x0": -1})
-    return {"label": label, "yes": row(t, "x1"), "no": row(t, "x0"),
-            "ratio": {"rr": round(float(np.exp(e)), 4), "lo": round(float(np.exp(e - 1.96 * se)), 4),
-                      "hi": round(float(np.exp(e + 1.96 * se)), 4), "p": round(pv, 4)}}
+    return {
+        "label": label,
+        "yes": row(t, "x1"),
+        "no": row(t, "x0"),
+        "ratio": {
+            "rr": round(float(np.exp(e)), 4),
+            "lo": round(float(np.exp(e - 1.96 * se)), 4),
+            "hi": round(float(np.exp(e + 1.96 * se)), 4),
+            "p": round(pv, 4),
+        },
+    }
 
 
 def m3(p):
@@ -132,8 +149,9 @@ def m4(p):
     s = pd.read_csv(ROOT / "data/external/psp_daily.csv", parse_dates=["date"]).set_index("date").sort_index()
     s = s.reindex(pd.date_range(s.index.min(), s.index.max())).interpolate(limit=5)
     net = s.energy_met_total_mu - s.solar_gen_total_mu - s.wind_gen_total_mu
-    z = pd.DataFrame({"solar": s.solar_gen_total_mu.rolling(30).mean().shift(1),
-                      "net": net.rolling(30).mean().shift(1)})
+    z = pd.DataFrame(
+        {"solar": s.solar_gen_total_mu.rolling(30).mean().shift(1), "net": net.rolling(30).mean().shift(1)}
+    )
     full = pd.read_parquet(ROOT / "data/panel.parquet", columns=["unit_id", "days_known", "lf_30d"])
     merit = full[full.days_known < 365].groupby("unit_id", observed=True).lf_30d.mean()
     d = p[["unit_id", "ym", "station", "date", "n_tube", "online", "starts_30d", "low_30d"]].copy()
@@ -166,8 +184,12 @@ def m4(p):
         xh = Z @ pi
         beta = float(xh @ y / (xh @ x))
         se = float(np.sqrt((clus((xh * (y - beta * x))[:, None]) ** 2).sum()) / abs(xh @ x))
-        out[name] = {"first_stage_F": round(F, 2), "beta_per_1000_unit_days": round(beta, 3),
-                     "se": round(se, 3), "usable": F >= 10}
+        out[name] = {
+            "first_stage_F": round(F, 2),
+            "beta_per_1000_unit_days": round(beta, 3),
+            "se": round(se, 3),
+            "usable": F >= 10,
+        }
     out["mean_rate_per_1000"] = round(float(1000 * d.n_tube.sum() / d.online.sum()), 3)
     return out
 
@@ -211,10 +233,19 @@ def robustness(p):
 def main():
     p = load()
     res = {"through": str(p.date.max().date()), "from": str(p.date.min().date())}
-    steps = {"m1": m1, "curve_tube": lambda d: curve(d, "n_tube"), "curve_external": lambda d: curve(d, "n_external"),
-             "m2": m2, "h4_age": lambda d: split(d, "old", "25 years or older"),
-             "h4_supercritical": lambda d: split(d, "sc", "supercritical"),
-             "m3": m3, "m4": m4, "m5": m5, "robustness": robustness, "placebo": placebo}
+    steps = {
+        "m1": m1,
+        "curve_tube": lambda d: curve(d, "n_tube"),
+        "curve_external": lambda d: curve(d, "n_external"),
+        "m2": m2,
+        "h4_age": lambda d: split(d, "old", "25 years or older"),
+        "h4_supercritical": lambda d: split(d, "sc", "supercritical"),
+        "m3": m3,
+        "m4": m4,
+        "m5": m5,
+        "robustness": robustness,
+        "placebo": placebo,
+    }
     for k, f in steps.items():
         res[k] = f(p)
         print(k, json.dumps(res[k])[:1500], flush=True)
